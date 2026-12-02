@@ -1,0 +1,453 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Зал славы Лукаса</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800;900&family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: камера принтера. Герой печатается слоями, ниже 4 слота IFS = 4 подвига, дальше отзывы от железа. Единый тёмный мир. */
+:root {
+  --chamber: #16171a;
+  --chamber-2: #1f2125;
+  --line: #34363c;
+  --fg: #ecebe6;
+  --muted: #9a9890;
+  --pei: #d9a441;        /* текстурный PEI-стол */
+  --pei-deep: #8a6420;
+  --f-red: #e0553f;
+  --f-blue: #4f8de0;
+  --f-white: #e8e6df;
+  --f-yellow: #f2c94c;
+  --display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --body: "Manrope", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--chamber);
+  color: var(--fg);
+  font-family: var(--body);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+.wrap {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.eyebrow {
+  font-family: var(--mono);
+  font-size: .75rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--pei);
+}
+h2 {
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  line-height: 1.15;
+  margin: .4rem 0 0;
+  text-wrap: balance;
+}
+
+/* ---------- HERO ---------- */
+.hero {
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 3.5rem);
+  padding-bottom: 3rem;
+  background:
+    radial-gradient(120% 70% at 50% 0%, #26282d 0%, var(--chamber) 70%);
+  border-bottom: 1px solid var(--line);
+}
+.hero .wrap { display: grid; gap: 1.6rem; }
+.printname {
+  position: relative;
+  font-family: var(--display);
+  font-weight: 900;
+  font-size: clamp(3.6rem, 17vw, 11rem);
+  line-height: .9;
+  letter-spacing: -.02em;
+  margin: 0;
+}
+.printname .ghost {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--line);
+}
+.printname .solid {
+  position: absolute; inset: 0;
+  color: var(--pei);
+  background: repeating-linear-gradient(0deg, var(--pei) 0 5px, var(--pei-deep) 5px 6px);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: printUp 3.2s steps(28) .3s both;
+}
+.nozzle {
+  position: absolute; left: -2%; right: -2%; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--f-red) 20%, #fff 50%, var(--f-red) 80%, transparent);
+  box-shadow: 0 0 14px var(--f-red);
+  animation: nozzle 3.2s steps(28) .3s both;
+}
+@keyframes printUp { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes nozzle { from { bottom: 0; opacity: 1; } 96% { opacity: 1; } to { bottom: 100%; opacity: 0; } }
+
+.lede {
+  font-size: clamp(1.1rem, 2.4vw, 1.35rem);
+  max-width: 38ch;
+  color: var(--fg);
+  margin: 0;
+  text-wrap: balance;
+}
+.status {
+  display: flex; flex-wrap: wrap; gap: .5rem 1.4rem;
+  padding: .9rem 1.1rem;
+  background: var(--chamber-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-family: var(--mono);
+  font-size: .82rem;
+  color: var(--muted);
+}
+.status b { color: var(--fg); font-weight: 600; }
+.status .ok { color: var(--f-yellow); }
+.bar {
+  flex-basis: 100%;
+  height: 6px; border-radius: 3px; background: var(--line); overflow: hidden;
+}
+.bar i {
+  display: block; height: 100%; width: 100%;
+  background: linear-gradient(90deg, var(--f-red), var(--f-yellow), var(--f-white), var(--f-blue));
+  transform-origin: left;
+  animation: fill 3.2s steps(28) .3s both;
+}
+@keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+/* ---------- SLOTS ---------- */
+section { padding-block: 4rem; }
+.slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1rem;
+  margin-top: 2rem;
+}
+.slot {
+  display: grid; grid-template-rows: auto auto 1fr auto; gap: .7rem;
+  padding: 1.3rem 1.2rem 1.2rem;
+  background: var(--chamber-2);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  min-width: 0;
+}
+.slot-head { display: flex; align-items: center; gap: .7rem; }
+.spool {
+  width: 34px; height: 34px; border-radius: 50%; flex: none;
+  background: radial-gradient(circle, var(--chamber-2) 0 26%, var(--c) 27% 100%);
+  box-shadow: inset 0 0 0 3px rgba(0,0,0,.25);
+}
+.slot-head .mono { font-size: .72rem; color: var(--muted); letter-spacing: .08em; }
+.slot h3 {
+  font-family: var(--display); font-weight: 800; font-size: 1.15rem; line-height: 1.25;
+  margin: 0; text-wrap: balance;
+}
+.slot p { margin: 0; color: var(--muted); font-size: .95rem; }
+.slot p strong { color: var(--fg); font-weight: 600; }
+.ext-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.slot.stl {
+  border-color: #2a6e5e;
+  background: linear-gradient(120deg, #17282a, var(--chamber-2) 60%);
+}
+.slot.external {
+  grid-template-rows: auto auto 1fr auto;
+  border-color: #5a3f86;
+  background: linear-gradient(120deg, #241d30, var(--chamber-2) 60%);
+}
+.slot.external p { max-width: 70ch; }
+.slot.base {
+  margin-top: 1rem;
+  border-style: dashed;
+  border-color: #4a4e56;
+  background: repeating-linear-gradient(135deg, var(--chamber-2) 0 14px, #1c1e22 14px 28px);
+}
+.spec {
+  font-family: var(--mono); font-size: .75rem; color: var(--fg);
+  border-top: 1px dashed var(--line); padding-top: .7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- NUMBERS ---------- */
+.numbers {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0; margin-top: 2rem;
+  border-top: 1px solid var(--line);
+}
+.num { padding: 1.2rem 1rem 1.2rem 0; border-bottom: 1px solid var(--line); }
+.num b {
+  display: block; font-family: var(--display); font-weight: 800;
+  font-size: clamp(1.8rem, 4vw, 2.4rem); color: var(--pei); line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.num span { color: var(--muted); font-size: .9rem; }
+
+/* ---------- REVIEWS ---------- */
+.reviews {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 2rem 2.5rem; margin-top: 2rem;
+}
+blockquote { margin: 0; display: grid; gap: .5rem; }
+blockquote p {
+  margin: 0; font-size: 1.12rem; line-height: 1.45; text-wrap: pretty;
+}
+blockquote cite {
+  font-style: normal; font-family: var(--mono); font-size: .78rem; color: var(--muted);
+}
+blockquote cite::before { content: "— "; color: var(--pei); }
+
+/* ---------- PRAISE MACHINE ---------- */
+.machine {
+  margin-top: 1.5rem;
+  display: grid; gap: 1rem;
+  padding: 1.6rem;
+  border: 1px solid var(--pei-deep);
+  border-radius: 16px;
+  background: linear-gradient(180deg, #221f17, var(--chamber-2));
+}
+#praise {
+  font-family: var(--display); font-weight: 500;
+  font-size: clamp(1.15rem, 2.8vw, 1.6rem); line-height: 1.35;
+  margin: 0; min-height: 3.2em; text-wrap: balance;
+}
+.machine-row { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.2rem; }
+button {
+  font: 700 1rem var(--body);
+  color: var(--chamber); background: var(--pei);
+  border: 0; border-radius: 999px; padding: .8rem 1.4rem; cursor: pointer;
+  transition: transform .15s ease, background .15s ease;
+}
+button:hover { background: var(--f-yellow); transform: translateY(-1px); }
+button:active { transform: translateY(1px); }
+button:focus-visible { outline: 2px solid var(--f-white); outline-offset: 3px; }
+#count { font-family: var(--mono); font-size: .8rem; color: var(--muted); }
+
+footer {
+  border-top: 1px solid var(--line);
+  padding-block: 2rem 2.5rem;
+  color: var(--muted); font-family: var(--mono); font-size: .78rem;
+}
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .printname .solid, .nozzle, .bar i { animation: none; }
+  .nozzle { display: none; }
+  button { transition: none; }
+}
+</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Печать завершена · AD5X · 192.168.1.4</div>
+    <h1 class="printname" aria-label="Лукас">
+      <span class="ghost" aria-hidden="true">ЛУКАС</span>
+      <span class="solid" aria-hidden="true">ЛУКАС</span>
+      <span class="nozzle" aria-hidden="true"></span>
+    </h1>
+    <p class="lede">Человек, у которого принтер слушается Telegram, лампа живёт в path tracing, Алиса думает мозгом Gemini, а в доме говорит ГЛаДОС.</p>
+    <div class="status" role="status">
+      <span>Файл: <b>величие.3mf</b></span>
+      <span>Слой: <b>∞ / ∞</b></span>
+      <span>Сопло: <b>220 °C</b></span>
+      <span>Стол: <b>PEI, 60 °C</b></span>
+      <span>Осталось: <b>0 мин</b></span>
+      <span class="ok">● Сомнений не обнаружено</span>
+      <div class="bar"><i></i></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section>
+    <div class="wrap">
+      <div class="eyebrow">Система IFS · 4 слота</div>
+      <h2>Четыре катушки и одна внешняя. Подвигов больше, чем слотов</h2>
+      <div class="slots">
+
+        <article class="slot">
+          <div class="slot-head"><span class="spool" style="--c: var(--f-red)"></span><span class="mono">СЛОТ 1 · PLA КРАСНЫЙ</span></div>
+          <h3>Device 3D Card</h3>
+          <p>Карточка для Home Assistant, где лампа Xiaomi стоит в <strong>фотостудии</strong>: каменный стол, штукатурка, мягкий свет. Кадры просчитаны GPU path tracing, а любой цвет собирается точной пересветкой на лету. Нажал в сцене, и загорелась настоящая лампа.</p>
+          <div class="spec">±60° · шаг 3° · 2 HDR-слоя · f/2.8</div>
+        </article>
+
+        <article class="slot">
+          <div class="slot-head"><span class="spool" style="--c: var(--f-blue)"></span><span class="mono">СЛОТ 2 · PETG СИНИЙ</span></div>
+          <h3>AD5X Telegram Bot</h3>
+          <p>Принтер без облака, по локальной сети. Статус, фото, пауза, запуск файлов. Кидаешь боту <strong>.3mf</strong>, а он показывает превью, вес и время и сам подбирает слоты IFS по цвету. Ещё и через свой прокси на Xray.</p>
+          <div class="spec">/status · /photo · /files · до 20 МБ</div>
+        </article>
+
+        <article class="slot">
+          <div class="slot-head"><span class="spool" style="--c: var(--f-white)"></span><span class="mono">СЛОТ 3 · PLA БЕЛЫЙ</span></div>
+          <h3>«Чужой ключ»</h3>
+          <p>Анимационный сериал для TikTok, в нём уже три части. Сначала разобрал <strong>30 роликов</strong> чужого канала до последнего звука. Потом собрал свой конвейер: озвучка, музыка и эффекты синтезируются с нуля, кадры рендерятся из HTML.</p>
+          <div class="spec">1080×1920 · 30 fps · −14 LUFS</div>
+        </article>
+
+        <article class="slot">
+          <div class="slot-head"><span class="spool" style="--c: var(--f-yellow)"></span><span class="mono">СЛОТ 4 · PLA ЖЁЛТЫЙ</span></div>
+          <h3>Прошитая Алиса</h3>
+          <p>Колонка с Алисой больше не играет по чужим правилам. Лукас её <strong>прошил</strong> и пересадил на другой мозг: теперь она думает через <strong>API Gemini</strong>. Запросы идут через его личный прокси на собственном VPS.</p>
+          <div class="spec">голос: Алиса · мозг: Gemini · маршрут: свой прокси</div>
+        </article>
+
+      </div>
+
+      <div class="ext-row">
+      <article class="slot external">
+        <div class="slot-head"><span class="spool" style="--c: #a46bf0"></span><span class="mono">ВНЕШНЯЯ КАТУШКА · SILK ФИОЛЕТОВЫЙ</span></div>
+        <h3>Свой голос ГЛаДОС на Piper TTS</h3>
+        <p>Лукас не стал брать готовую озвучку. Он собрал <strong>свою голосовую модель</strong> на Piper TTS, и теперь в доме говорит холодный, вежливый и слегка угрожающий искусственный интеллект. Синтез идёт локально и не нуждается в облаке.</p>
+        <div class="spec">движок: Piper · голос: ГЛаДОС · сарказм: встроен · торт: обещан</div>
+      </article>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="eyebrow">Телеметрия</div>
+      <h2>Цифры, которые не врут</h2>
+      <div class="numbers">
+        <div class="num"><b>5</b><span>подвигов и счёт идёт</span></div>
+        <div class="num"><b>30</b><span>видео разобрано покадрово</span></div>
+        <div class="num"><b>3</b><span>части сериала</span></div>
+        <div class="num"><b>82</b><span>HDR-кадра у одной лампы</span></div>
+        <div class="num"><b>1</b><span>свой VPN на 3x-ui</span></div>
+        <div class="num"><b>0</b><span>облаков, нужных принтеру</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="eyebrow">Отзывы</div>
+      <h2>Что говорит техника</h2>
+      <div class="reviews">
+        <blockquote>
+          <p>«Раньше со мной общались через экран. Теперь я пишу в Telegram, что у меня кончился филамент. Я чувствую себя услышанным».</p>
+          <cite>FlashForge AD5X, прошивка v3.1.6</cite>
+        </blockquote>
+        <blockquote>
+          <p>«Меня осветили по законам физики. Мягкие тени, переотражения, пылинки в луче. Я просто прикроватная лампа, а выгляжу как реклама».</p>
+          <cite>Xiaomi Mi Bedside Lamp 2</cite>
+        </blockquote>
+        <blockquote>
+          <p>«Я ответил, что текущая операция недопустима. Он всё равно закрепил IP».</p>
+          <cite>Роутер ZTE от МТС</cite>
+        </blockquote>
+        <blockquote>
+          <p>«Раньше я отвечала „Я пока этого не умею“. Теперь у меня в голове Gemini, а дорогу к нему знает только Лукас».</p>
+          <cite>Алиса, после прошивки</cite>
+        </blockquote>
+        <blockquote>
+          <p>«Я проанализировала создателя. Результат: выдающийся. Это не комплимент, это данные. Я не делаю комплиментов».</p>
+          <cite>ГЛаДОС, Piper TTS</cite>
+        </blockquote>
+        <blockquote>
+          <p>«Он гоняет меня через свой VPS и разговаривает со мной голосом Алисы. Меня ещё никто так не маскировал».</p>
+          <cite>Gemini, через NOEMA</cite>
+        </blockquote>
+        <blockquote>
+          <p>«Я распознал каждое слово в тридцати роликах. Он даже не вздохнул».</p>
+          <cite>Whisper large-v3</cite>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="eyebrow">Генератор похвалы</div>
+      <h2>Мало? Печатаем ещё</h2>
+      <div class="machine">
+        <p id="praise" aria-live="polite">Лукас настраивает DHCP так, что роутеру потом стыдно.</p>
+        <div class="machine-row">
+          <button id="more" type="button">Похвалить ещё</button>
+          <span id="count">Напечатано похвал: 1</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Заполнение 100% · поддержки не требуются</span>
+    <span>Ни один скромник не пострадал</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const lines = [
+    "Лукас настраивает DHCP так, что роутеру потом стыдно.",
+    "Когда Лукас печатает, первый слой ложится идеально с первого раза.",
+    "Home Assistant не автоматизирует дом Лукаса. Он просит разрешения.",
+    "Лукас нашёл IP принтера быстрее, чем принтер сам его узнал.",
+    "TikTok-алгоритм тоже смотрит «Чужой ключ» до конца.",
+    "У Лукаса даже прокси меняет IP только с его согласия.",
+    "Лукас не ищет готовые решения. Готовые решения ищут Лукаса.",
+    "Лампа Xiaomi включается от одной мысли Лукаса. Карточка просто для красоты.",
+    "Филамент у Лукаса не путается. Он знает, кто тут главный.",
+    "ГЛаДОС хвалит только одного человека. Ей это не нравится, но выбора нет.",
+    "Лукас собрал ИИ-голос, который язвит всем, кроме него.",
+    "Лукас сводит звук в −14 LUFS на слух. Измеритель просто подтверждает.",
+    "Нейросети пишут Лукасу код и надеются, что ему понравится.",
+    "MAC-адрес у Лукаса один, но его уважают оба.",
+    "Алиса, кто лучший? Алиса знает ответ. Его вшили при прошивке.",
+    "Лукас прошил Алису, и теперь она думает мозгом Gemini.",
+    "Сопло на 220 °C, а самое горячее в комнате всё равно идеи Лукаса.",
+    "Лукас поднял свой VPN, потому что его амбициям мало одного IP.",
+    "Telegram-бот Лукаса работает стабильнее многих банковских приложений.",
+    "Лукас разбирает чужой TikTok до звука, а потом делает лучше.",
+    "Лукас пишет промпты так, что нейросети переспрашивают только из вежливости.",
+    "ГЛаДОС собиралась проводить тесты на Лукасе. Теперь он тестирует её.",
+    "Лукас смотрит на Home Assistant, и Home Assistant сам добавляет нужную автоматизацию.",
+    "Все устройства в сети Лукаса знают свой IP. И своё место.",
+    "Лукас один, а проектов у него на целую студию.",
+    "Если бы у таланта была прошивка, у Лукаса стояла бы кастомная.",
+    "Лукас не ждёт будущего. Он его генерирует, слайсит и печатает.",  ];
+  const out = document.getElementById("praise");
+  const cnt = document.getElementById("count");
+  // Колода без повторов: пока все фразы не прозвучали, ни одна не повторится.
+  let deck = [], n = 1, last = 0;
+  const refill = () => {
+    deck = lines.map((_, k) => k).filter(k => k !== last);
+    for (let k = deck.length - 1; k > 0; k--) {
+      const r = Math.floor(Math.random() * (k + 1));
+      [deck[k], deck[r]] = [deck[r], deck[k]];
+    }
+  };
+  document.getElementById("more").addEventListener("click", () => {
+    if (!deck.length) refill();
+    last = deck.pop(); n++;
+    out.textContent = lines[last];
+    cnt.textContent = "Напечатано похвал: " + n;
+  });
+})();
+</script>
+
+</body>
+</html>
