@@ -18,6 +18,7 @@
   --sky: linear-gradient(170deg, #3d6bff 0%, #1d4dff 35%, #0a1f8f 75%, #06135c 100%);
   --shardbg: #e9edff; --paper: #ffffff; --paper-ink: #06135c; --h2: #1d4dff; --vpbg: #dfe5ff;
   --soft: 0 .08em .35em rgba(6, 19, 92, .28);
+  --vert: #06135c; --item: #8fe6ff; --selink: #0b0b1e; --slash: #ff2a3d; --wedge: #ff8fab;
   color-scheme: light dark;
 }
 /* тёмная версия: ночная вода, тёмный осколок, светлые буквы */
@@ -27,6 +28,7 @@
     --shardbg: #0e1640; --paper: #0e1748; --paper-ink: #e6edff; --h2: #ffffff; --vpbg: #0b1240;
     --blue: #3d6bff; --blue2: #2f56e6; --ice: #c9d6ff;
     --soft: 0 .08em .4em rgba(0, 0, 0, .45);
+    --vert: rgba(233, 238, 255, .88); --item: #7fd8ff; --selink: #ffffff; --slash: #ff2a3d; --wedge: #ff8fab;
   }
 }
 * { box-sizing: border-box; min-width: 0; }
@@ -42,16 +44,20 @@ body { color: var(--white); font: 500 16px/1.55 var(--body); overflow-x: clip;
     radial-gradient(35% 14% at 50% 70%, rgba(120,200,255,.35), transparent 70%);
   animation: water 16s ease-in-out infinite alternate; }
 @keyframes water { to { transform: translate(6%, 4%) rotate(4deg) scale(1.08); } }
+/* сетка бликов на поверхности воды сверху, медленно дрейфует */
+.caustics { position: fixed; z-index: 0; top: -5vh; left: -10vw; width: 130vw; height: 55vh; pointer-events: none; opacity: .45; mix-blend-mode: screen;
+  -webkit-mask: linear-gradient(#000 20%, transparent); mask: linear-gradient(#000 20%, transparent); animation: drift 30s ease-in-out infinite alternate; }
+@keyframes drift { to { transform: translate(6vw, 1.5vh) scale(1.05); } }
 .dots { position: fixed; right: -4vw; bottom: -6vh; width: 45vw; height: 50vh; z-index: 0; pointer-events: none; opacity: .35;
   background: radial-gradient(circle, var(--white) 1.6px, transparent 2px) 0 0 / 14px 14px;
   -webkit-mask: linear-gradient(135deg, transparent 25%, #000 85%); mask: linear-gradient(135deg, transparent 25%, #000 85%); }
 
 /* глаз в белом наклонном осколке слева */
-.shard { position: fixed; z-index: 1; left: -6vw; top: -10vh; width: 62vw; height: 125vh; pointer-events: none; background: var(--shardbg);
+.shard { position: fixed; z-index: 1; left: -8vw; top: -10vh; width: 74vw; height: 125vh; pointer-events: none; background: var(--shardbg);
   clip-path: polygon(0 0, 88% 0, 64% 100%, 0 100%); box-shadow: none; transition: transform .5s cubic-bezier(.2,.9,.2,1); }
 .shard::after { content: ""; position: absolute; inset: 0; background: var(--cyan); clip-path: polygon(88% 0, 90% 0, 66% 100%, 64% 100%); }
-#eye { position: fixed; z-index: 2; top: 0; left: -6vw; width: 56vw; height: 100vh; display: block; pointer-events: none;
-  clip-path: polygon(0 0, 97% 0, 70% 100%, 0 100%); transition: transform .5s cubic-bezier(.2,.9,.2,1); }
+#eye { position: fixed; z-index: 2; top: -12vh; left: -14vw; width: 80vw; height: 124vh; display: block; pointer-events: none;
+  clip-path: polygon(0 0, 100% 0, 78% 100%, 0 100%); transition: transform .5s cubic-bezier(.2,.9,.2,1); }
 body:not(.home) .shard, body:not(.home) #eye { transform: translateX(-70vw); }
 #moon { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; opacity: 0; transition: opacity .6s; }
 body.moonbg #moon { opacity: .9; }
@@ -76,29 +82,49 @@ body.home .back { visibility: hidden; }
 /* --- главное меню --- */
 #v-home { position: relative; z-index: 3; min-height: 100vh; min-height: 100dvh; }
 .slab { display: none; }
-.brand-big { position: absolute; right: 5vw; top: 7vh; margin: 0; font: var(--hs) var(--hw) clamp(3rem, 8.5vw, 7.8rem)/.82 var(--head); text-transform: uppercase; letter-spacing: -.01em;
-  color: var(--white); transform: rotate(-8deg) skewX(var(--hk)); text-shadow: var(--soft); white-space: nowrap; }
-#tagline { position: absolute; right: 6vw; top: calc(7vh + clamp(3rem, 8.5vw, 7.8rem) * .92); margin: 0; transform: rotate(-8deg);
-  font: 700 .9rem var(--body); color: var(--navy); background: var(--cyan); padding: .15rem .7rem; clip-path: polygon(2% 0, 100% 0, 98% 100%, 0 100%); }
-.menu { position: absolute; right: 7vw; top: calc(7vh + clamp(3rem, 8.5vw, 7.8rem) + 4.6rem); display: flex; flex-direction: column; align-items: flex-end; gap: 0; }
-.menu a { --r: -6deg; --s: 1; --x: 0px; position: relative; display: block; text-decoration: none; text-transform: uppercase; white-space: nowrap;
-  font: var(--hs) var(--hw) calc(clamp(2.2rem, 5vw, 4.4rem) * var(--s))/.95 var(--head); color: var(--ice); letter-spacing: -.005em;
-  transform: translateX(var(--x)) rotate(var(--r)) skewX(var(--hk)); padding: .02em .3em; text-shadow: var(--soft);
-  transition: transform .35s cubic-bezier(.22,1,.36,1), color .25s ease; isolation: isolate; }
-/* рваная плашка выбора: белая и цветная тень под ней */
-.menu a::before, .menu a i { content: ""; position: absolute; z-index: -1; pointer-events: none; transform: scaleX(0); transform-origin: right center; transition: transform .35s cubic-bezier(.22,1,.36,1); }
-.menu a::before { inset: -4% -8% -2% -10%; background: var(--white); clip-path: polygon(3% 14%, 100% 0, 95% 82%, 0 100%); }
-.menu a i { inset: 6% -14% -12% -4%; background: var(--pink); clip-path: polygon(0 20%, 96% 6%, 100% 100%, 6% 88%); z-index: -2; }
-.menu a::after { content: ""; position: absolute; left: -.55em; top: 50%; width: .42em; height: .5em; translate: 8px -50%; background: var(--white); clip-path: polygon(0 0, 100% 50%, 0 100%); opacity: 0; transition: opacity .3s ease, translate .35s cubic-bezier(.22,1,.36,1); }
-.menu a.sel { color: var(--blue); text-shadow: none; transform: translateX(calc(var(--x) - 14px)) rotate(calc(var(--r) - 1.5deg)) skewX(var(--hk)) scale(1.06); }
+/* огромное имя вертикально по левому краю, наполовину уходит за экран */
+.brand-big { position: fixed; z-index: 1; left: -.08em; top: 50%; margin: 0; writing-mode: vertical-rl; transform: translateY(-50%) rotate(180deg);
+  font: var(--hs) var(--hw) clamp(5rem, 22vh, 13rem)/.8 var(--head); text-transform: uppercase; letter-spacing: -.02em; color: var(--vert); white-space: nowrap; pointer-events: none; transition: opacity .4s; }
+body:not(.home) .brand-big { opacity: 0; }
+/* рамка с датой и временем сверху слева */
+.info { position: fixed; z-index: 6; left: max(18px, env(safe-area-inset-left, 0px)); top: max(16px, env(safe-area-inset-top, 0px)); min-width: 13rem;
+  padding: .35rem .8rem .45rem; background: var(--paper); color: var(--paper-ink); border: 2px solid var(--paper-ink); }
+.info b { display: block; font: var(--hs) 800 1.7rem/1 var(--head); letter-spacing: .01em; }
+#tagline { margin: .1rem 0 0; font: 700 .72rem/1.2 var(--body); color: var(--paper-ink); opacity: .8; }
+body:not(.home) .info { display: none; }
+
+/* меню: плотная лесенка посередине */
+/* колесо: пункты стоят на дуге, выбранный в центре, остальные расходятся вверх и вниз */
+.menu { position: fixed; left: 50vw; top: 46vh; width: 0; height: 0; }
+.menu a { --tx: 0px; --ty: 0px; --rot: -8deg; --sc: 1; position: absolute; left: 0; top: 0; display: block; text-decoration: none; text-transform: uppercase; white-space: nowrap;
+  font: var(--hs) var(--hw) clamp(2.6rem, 6vw, 5.6rem)/.8 var(--head); color: var(--item); letter-spacing: -.01em; opacity: var(--op, 1);
+  transform: translate(var(--tx), calc(var(--ty) - 50%)) rotate(var(--rot)) skewX(var(--hk)) scale(var(--sc)); transform-origin: 0 50%; padding: .04em .18em;
+  transition: transform .5s cubic-bezier(.22,1,.36,1), opacity .4s ease, color .2s ease; isolation: isolate; }
+/* выбор: красный косой росчерк и розовый клин за буквами */
+.menu a::before, .menu a i { content: ""; position: absolute; pointer-events: none; transform: scaleX(0); transform-origin: left center; transition: transform .35s cubic-bezier(.22,1,.36,1); }
+.menu a::before { z-index: -1; inset: 18% -12% 8% -6%; background: var(--slash); clip-path: polygon(0 72%, 100% 0, 100% 34%, 0 100%); }
+.menu a i { z-index: -2; inset: -40% -30% 20% 30%; background: var(--wedge); clip-path: polygon(100% 0, 0 100%, 100% 64%); transform-origin: right top; transition-delay: .04s; }
+.menu a::after { display: none; }
+.menu a.sel { color: var(--selink); z-index: 2; }
 .menu a.sel::before, .menu a.sel i { transform: scaleX(1); }
-.menu a.sel i { transition-delay: .05s; }
-.menu a.sel::after { opacity: 1; translate: 0 -50%; }
 .menu a:focus-visible { outline: none; }
-.menu .ext { color: var(--cyan); }
-.keys { position: fixed; right: max(18px, env(safe-area-inset-right, 0px)); bottom: max(18px, env(safe-area-inset-bottom, 0px)); z-index: 4; display: flex; gap: 8px; font: 800 1.2rem var(--body); }
-.keys span { display: grid; place-items: center; width: 44px; height: 44px; color: var(--blue); background: var(--white); clip-path: polygon(8% 0, 100% 4%, 92% 100%, 0 96%); }
-body:not(.home) .keys .k-ud { display: none; }
+/* при выборе буквы на миг растягиваются вширь и сильнее заваливаются, потом пружинят на место */
+.menu a > span { display: inline-block; transform-origin: 0 80%; }
+.menu a.sel > span { animation: stretch .55s cubic-bezier(.22,1,.36,1); }
+@keyframes stretch {
+  0%   { transform: scaleX(1) skewX(0); }
+  30%  { transform: scaleX(1.42) scaleY(.86) skewX(-22deg); }
+  62%  { transform: scaleX(.94) scaleY(1.04) skewX(-4deg); }
+  100% { transform: none; }
+}
+
+/* подсказки снизу справа: что откроется + кнопки */
+.keys { position: fixed; z-index: 6; right: max(22px, env(safe-area-inset-right, 0px)); bottom: max(18px, env(safe-area-inset-bottom, 0px)); text-align: right; color: var(--white); }
+.keys .what { font: var(--hs) 800 1.7rem/1 var(--head); }
+.keys .what::after { content: ""; display: block; height: 2px; margin: .25rem -22px .4rem 3rem; background: currentColor; }
+.keys .btns { display: flex; gap: 1rem; justify-content: flex-end; font: var(--hs) 800 1.2rem var(--head); }
+.keys kbd { display: inline-grid; place-items: center; width: 1.25em; height: 1.25em; margin-right: .25em; border-radius: 50%; background: var(--white); color: var(--blue2); font: 800 .7em var(--body); vertical-align: .1em; }
+body:not(.home) .keys .what, body:not(.home) .keys .k-open { display: none; }
 
 /* --- разделы: белая панель с наклонным краем --- */
 main { position: relative; z-index: 3; }
@@ -208,20 +234,22 @@ dialog.spoil::backdrop { background: rgba(6, 19, 92, .8); }
 
 @media (max-width: 760px) {
   .shard { width: 110vw; left: -30vw; opacity: .9; } #eye { width: 100vw; left: -30vw; }
-  .brand-big, #tagline, .menu { right: 5vw; }
+  .menu { left: 10vw; } .brand-big { opacity: .5; } .info { display: none; }
   .view:not(#v-home)::before, .view:not(#v-home)::after { inset: 0; clip-path: none; }
   .contact { grid-template-columns: 1fr auto; } .contact .w { grid-column: 1 / -1; } .contact:nth-child(2n) { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rays, .enter-name, .enter-item, .shake, .caret::after, .view.enter::before, .view.enter::after, .view.enter .wrap, #boot-lines div { animation: none; }
+  .menu a.sel > span, .rays, .caustics, .enter-name, .enter-item, .shake, .caret::after, .view.enter::before, .view.enter::after, .view.enter .wrap, #boot-lines div { animation: none; }
   .menu a, .card, .shard, #eye { transition: none; }
 }
 </style>
 </head>
 <body class="home">
 <div class="rays" aria-hidden="true"></div>
+<svg class="caustics" aria-hidden="true"><filter id="cz" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="0.011 0.028" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 .8  0 0 0 0 .95  0 0 0 0 1  0 0 0 -11 7.2"/></filter><rect width="100%" height="100%" filter="url(#cz)"/></svg>
 <div class="dots" aria-hidden="true"></div>
 <div class="shard" aria-hidden="true"></div>
+<h1 id="hero-name" class="brand-big">lucas coffin</h1>
 <canvas id="eye" aria-hidden="true"></canvas>
 <canvas id="moon" aria-hidden="true"></canvas>
 
@@ -237,17 +265,16 @@ dialog.spoil::backdrop { background: rgba(6, 19, 92, .8); }
 <main>
   <section class="view" id="v-home">
     <div class="slab" aria-hidden="true"></div>
-    <h1 id="hero-name" class="brand-big">lucas coffin</h1>
-    <p data-t="tagline" id="tagline">прошиваю железки и ковыряю умный дом</p>
+    <div class="info"><b id="clock">--:--</b><p data-t="tagline" id="tagline">прошиваю железки и ковыряю умный дом</p></div>
     <nav class="menu" aria-label="Меню">
-      <a href="#projects" style="--r:-5deg;--s:1.18;--x:0px"><i></i><span data-t="nav_projects">проекты</span></a>
-      <a href="#games" style="--r:-8deg;--s:.95;--x:-38px"><i></i><span data-t="nav_games">игры</span></a>
-      <a href="#about" style="--r:-4deg;--s:1;--x:-8px"><i></i><span data-t="nav_about">обо мне</span></a>
-      <a href="#contacts" style="--r:-7deg;--s:.9;--x:-52px"><i></i><span data-t="nav_contacts">контакты</span></a>
-      <a class="ext" href="https://github.com/lucasAnni" target="_blank" rel="noopener" style="--r:-5deg;--s:.72;--x:-20px"><i></i>github</a>
-      <a class="ext" href="https://t.me/bokutosan2020" target="_blank" rel="noopener" style="--r:-8deg;--s:.66;--x:-60px"><i></i>telegram</a>
-      <a class="ext" href="https://www.tiktok.com/@lucas.coffin" target="_blank" rel="noopener" style="--r:-4deg;--s:.62;--x:-14px"><i></i>tiktok</a>
-      <a class="ext" href="https://steamcommunity.com/id/LucasCoffin/" target="_blank" rel="noopener" style="--r:-6deg;--s:.7;--x:-44px"><i></i>steam</a>
+      <a href="#projects" data-d="d_projects"><i></i><span data-t="nav_projects">проекты</span></a>
+      <a href="#games" data-d="d_games"><i></i><span data-t="nav_games">игры</span></a>
+      <a href="#about" data-d="d_about"><i></i><span data-t="nav_about">обо мне</span></a>
+      <a href="#contacts" data-d="d_contacts"><i></i><span data-t="nav_contacts">контакты</span></a>
+      <a class="ext" href="https://github.com/lucasAnni" target="_blank" rel="noopener" data-d="d_github"><i></i><span>github</span></a>
+      <a class="ext" href="https://t.me/bokutosan2020" target="_blank" rel="noopener" data-d="d_tg"><i></i><span>telegram</span></a>
+      <a class="ext" href="https://www.tiktok.com/@lucas.coffin" target="_blank" rel="noopener" data-d="d_tt"><i></i><span>tiktok</span></a>
+      <a class="ext" href="https://steamcommunity.com/id/LucasCoffin/" target="_blank" rel="noopener" data-d="d_steam"><i></i><span>steam</span></a>
     </nav>
   </section>
 
@@ -320,7 +347,7 @@ dialog.spoil::backdrop { background: rgba(6, 19, 92, .8); }
 </main>
 
 <footer><div class="wrap">lucas coffin, 2026</div></footer>
-<div class="keys" aria-hidden="true"><span class="k-ud">↑</span><span class="k-ud">↓</span><span>↵</span><span title="назад">⎋</span></div>
+<div class="keys" aria-hidden="true"><div class="what" id="what"></div><div class="btns"><span class="k-open"><kbd>↵</kbd><span data-t="k_open">открыть</span></span><span><kbd>⎋</kbd><span data-t="back">назад</span></span></div></div>
 
 <script src="eye.js"></script>
 <script src="moon.js"></script>
@@ -333,7 +360,7 @@ dialog.spoil::backdrop { background: rgba(6, 19, 92, .8); }
   const SCHEME = () => matchMedia("(prefers-color-scheme: dark)").matches ? "stageDark" : "stage";
   const moon = window.AsciiMoon ? AsciiMoon(document.getElementById("moon"), { art: "art/games.txt", palette: SCHEME() }) : null;
   const eyeFont = { family: '"Fira Sans Extra Condensed", sans-serif', weight: 800, scale: .9 };
-  const eye = window.AsciiEye ? AsciiEye(document.getElementById("eye"), { cell: 10, fps: 30, sleep: true, palette: SCHEME(), font: eyeFont }) : null;
+  const eye = window.AsciiEye ? AsciiEye(document.getElementById("eye"), { cell: 10, fps: 30, sleep: true, transparent: true, palette: SCHEME(), font: eyeFont }) : null;
 
   // расшифровка текста: символы перебираются и встают на место слева направо
   const NOISE = "@#%&$8XZ*+=-:;.!?/\\|<>01ѣ";
@@ -407,6 +434,7 @@ dialog.spoil::backdrop { background: rgba(6, 19, 92, .8); }
   const T = {
     ru: {
       back: "назад",
+      k_open: "открыть", d_projects: "что я собрал", d_games: "во что залипаю", d_about: "кто я такой", d_contacts: "где меня найти", d_github: "мой код", d_tg: "написать мне", d_tt: "мои видео", d_steam: "добавь в друзья",
       nav_projects: "проекты", nav_about: "обо мне", nav_games: "игры", nav_contacts: "контакты",
       tagline: "прошиваю железки и ковыряю умный дом",
       gw_t: "Game & Watch → дашборд",
@@ -424,6 +452,7 @@ dialog.spoil::backdrop { background: rgba(6, 19, 92, .8); }
     },
     en: {
       back: "back",
+      k_open: "open", d_projects: "stuff I built", d_games: "what I play", d_about: "who I am", d_contacts: "where to find me", d_github: "my code", d_tg: "message me", d_tt: "my videos", d_steam: "add me",
       nav_projects: "projects", nav_about: "about", nav_games: "games", nav_contacts: "contacts",
       tagline: "I flash hardware and tinker with my smart home",
       gw_t: "Game & Watch → dashboard",
@@ -441,6 +470,7 @@ dialog.spoil::backdrop { background: rgba(6, 19, 92, .8); }
     },
     old: {
       back: "назадъ",
+      k_open: "открыть", d_projects: "что я смастерилъ", d_games: "чѣмъ забавляюсь", d_about: "кто я таковъ", d_contacts: "гдѣ меня сыскать", d_github: "мои письмена", d_tg: "написать мнѣ", d_tt: "мои синемы", d_steam: "добавь въ друзья",
       nav_projects: "затѣи", nav_about: "обо мнѣ", nav_games: "забавы", nav_contacts: "какъ сыскать",
       tagline: "перепрошиваю желѣзки и ковыряю умный домъ",
       gw_t: "Game & Watch → приборная доска",
@@ -483,13 +513,41 @@ dialog.spoil::backdrop { background: rgba(6, 19, 92, .8); }
   function pick(n, scrambleIt) {
     sel = (n + items.length) % items.length;
     items.forEach((a, k) => a.classList.toggle("sel", k === sel));
+    // раскладка по дуге окружности: центр колеса справа, пункты огибают его левый край
+    const R = Math.min(innerHeight * .9, 760), step = .15;
+    items.forEach((a, k) => {
+      let d = k - sel;
+      if (d > items.length / 2) d -= items.length; if (d < -items.length / 2) d += items.length;   // колесо замкнуто
+      const ang = d * step, far = Math.abs(d);
+      a.style.setProperty("--tx", (R * (1 - Math.cos(ang)) * 1.15 - (d === 0 ? 24 : 0)) + "px");
+      a.style.setProperty("--ty", (R * Math.sin(ang)) + "px");
+      a.style.setProperty("--rot", (-8 + ang * 57.3 * .9) + "deg");
+      a.style.setProperty("--sc", d === 0 ? 1.25 : Math.max(.5, .9 - far * .08));
+      a.style.setProperty("--op", far > 3 ? 0 : Math.max(.3, 1 - far * .2));
+      a.style.pointerEvents = far > 3 ? "none" : "";
+    });
+    const w = document.getElementById("what"); if (w) w.textContent = siteText(items[sel].dataset.d);
     if (eye) eye.pupil(1.15, .6);
   }
+  // наведение крутит колесо, но не чаще раза в 280 мс, чтобы оно не убегало из-под курсора
+  let lastPick = 0;
   items.forEach((a, k) => {
-    a.addEventListener("pointerenter", () => pick(k));
+    a.addEventListener("pointerenter", () => { const t = performance.now(); if (k !== sel && t - lastPick > 280) { lastPick = t; pick(k); } });
     a.addEventListener("focus", () => pick(k));
   });
+  // колёсико мыши крутит меню
+  let wheelAcc = 0;
+  addEventListener("wheel", e => {
+    if (!document.body.classList.contains("home") || document.querySelector("dialog[open]")) return;
+    wheelAcc += e.deltaY;
+    if (Math.abs(wheelAcc) > 60) { pick(sel + Math.sign(wheelAcc)); wheelAcc = 0; lastPick = performance.now(); }
+  }, { passive: true });
+  addEventListener("resize", () => pick(sel));
   pick(0);
+  document.addEventListener("langchange", () => pick(sel));
+  const clock = document.getElementById("clock");
+  const tickClock = () => { const d = new Date(); clock.textContent = d.toLocaleDateString(lang === "en" ? "en-GB" : "ru-RU", { day: "2-digit", month: "2-digit" }) + "  " + d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" }); };
+  tickClock(); setInterval(tickClock, 15000);
   addEventListener("keydown", e => {
     if (!booted || document.querySelector("dialog[open]")) return;
     const home = document.body.classList.contains("home");

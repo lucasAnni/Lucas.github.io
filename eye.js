@@ -260,8 +260,8 @@
       const dil = dilCur * (1 + 0.07 * Math.sin(t * 0.6) + 0.04 * Math.sin(t * 1.9));
       const IRIS = 0.45, PUP = 0.17 * dil, R = 0.93;
 
-      ctx.fillStyle = PAL[0];
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      if (o.transparent) ctx.clearRect(0, 0, canvas.width, canvas.height);   // фон прозрачный: под глазом видно то, что лежит ниже
+      else { ctx.fillStyle = PAL[0]; ctx.fillRect(0, 0, canvas.width, canvas.height); }
       const flick = Math.floor(t * 5);
 
       for (let j = 0; j < rows; j++) {
