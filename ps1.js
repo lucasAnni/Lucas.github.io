@@ -282,8 +282,10 @@
   const THEMES = {
     soft:    { bg: 0x100e1a, rim: 0xb9a8f0, floor: 0x1c1830, ring: 0x4a4170 },
     crimson: { bg: 0x070304, rim: 0xe8324d, floor: 0x1a0d10, ring: 0x5a1420 },
+    stage:   { bg: 0xdfe5ff, rim: 0xff8fab, floor: 0xc3cdfa, ring: 0x4a63e7 },
+    stageDark: { bg: 0x0b1240, rim: 0x5fe1ff, floor: 0x16205a, ring: 0x5fe1ff },
   };
-  let currentTheme = (document.documentElement.dataset.palette === "crimson") ? "crimson" : "soft";
+  let currentTheme = THEMES[document.documentElement.dataset.palette] ? document.documentElement.dataset.palette : "soft";
 
   function viewer(canvas, build) {
     let renderer;

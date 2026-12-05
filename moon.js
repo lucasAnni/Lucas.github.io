@@ -18,6 +18,8 @@
   const PAL = {
     soft:    { figA: [242, 167, 195], figB: [159, 227, 208] },
     crimson: { figA: [232, 50, 77],   figB: [80, 220, 255] },
+    stage:   { figA: [255, 255, 255], figB: [255, 143, 171], bg: "#0a1f8f", tint: [.7, .85, 1.2] },   // синяя гамма
+    stageDark: { figA: [255, 255, 255], figB: [255, 143, 171], bg: "#060c33", tint: [.6, .75, 1.15] },
   };
 
   window.AsciiMoon = function (canvas, opts) {
@@ -88,7 +90,7 @@
       const t = reduce ? 10 : now / 1000;
       px += (mx - px) * .05; py += (my - py) * .05;
 
-      ctx.fillStyle = "#05040a"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = pal.bg || "#05040a"; ctx.fillRect(0, 0, W, H);
       if (art) { drawArt(t); return; }
       const R = Math.min(W * .4, H * .5);
       const ex = W * .5 - px * 30, ey = H * .4 - py * 18;
@@ -97,7 +99,9 @@
       const figH = Math.min(H * .24, 240), figW = figH;
       const figs = [{ x: W * .5 - figH * .5, k: "a", c: pal.figA }, { x: W * .5 + figH * .5, k: "b", c: pal.figB }];
       const buckets = new Map();
+      const tn = pal.tint;
       const put = (i, j, g, r, gg, b) => {
+        if (tn) { r = Math.min(255, r * tn[0]); gg = Math.min(255, gg * tn[1]); b = Math.min(255, b * tn[2]); }
         const key = ((r >> 3) << 10) | ((gg >> 3) << 5) | (b >> 3);
         let arr = buckets.get(key); if (!arr) buckets.set(key, arr = []);
         arr.push(i, j, g);

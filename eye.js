@@ -60,7 +60,42 @@
     "#b07f99", // 12 уголок в тени
     "#2a2347", // 13 кайма радужки
   ];
-  const BAND = { crimson: "rgba(232, 50, 77, .18)", soft: "rgba(242, 167, 195, .16)" };
+  // сцена: насыщенный синий, ледяной белок, голубая радужка
+  PALETTES.stage = [   // светлая: небо, барвинок, белок с голубой тенью, тёмно-синий зрачок
+    "#e9edff", //  0 фон
+    "#c9d3fb", //  1 кожа тёмная
+    "#b3c0f6", //  2 кожа
+    "#2b3fb8", //  3 тёмная радужка
+    "#4a63e7", //  4 радужка
+    "#8fa2ff", //  5 светлая радужка
+    "#aab6e8", //  6 белок в тени
+    "#dfe4fb", //  7 белок
+    "#ffffff", //  8 белок на свету
+    "#ffffff", //  9 блик
+    "#ff8fab", // 10 радужка у зрачка
+    "#ffc2d1", // 11 уголок
+    "#e79bb0", // 12 уголок в тени
+    "#1d2766", // 13 кайма радужки
+  ]
+
+  PALETTES.stageDark = [   // тёмная «сцена»: ночная вода
+    "#0e1640", //  0 фон
+    "#18235c", //  1 кожа тёмная
+    "#22307a", //  2 кожа
+    "#2b3fb8", //  3 тёмная радужка
+    "#4a7dff", //  4 радужка
+    "#7fd8ff", //  5 светлая радужка
+    "#5a6aa8", //  6 белок в тени
+    "#b9c6f0", //  7 белок
+    "#e9eeff", //  8 белок на свету
+    "#ffffff", //  9 блик
+    "#ff8fab", // 10 радужка у зрачка
+    "#c98aa6", // 11 уголок
+    "#8a5f7a", // 12 уголок в тени
+    "#060b2c", // 13 кайма радужки
+  ];
+
+  const BAND = { crimson: "rgba(232, 50, 77, .18)", soft: "rgba(242, 167, 195, .16)", stage: "rgba(255, 143, 171, .25)", stageDark: "rgba(95, 225, 255, .2)" };
 
 
   function hash(x, y) {
@@ -102,7 +137,7 @@
       atlas.width = GLYPHS.length * cw;
       atlas.height = PAL.length * ch;
       const a = atlas.getContext("2d");
-      a.font = `600 ${Math.round(ch * 0.9)}px "JetBrains Mono", Consolas, "Courier New", monospace`;
+      a.font = o.font ? `${o.font.weight || 600} ${Math.round(ch * (o.font.scale || .9))}px ${o.font.family}` : `600 ${Math.round(ch * 0.9)}px "JetBrains Mono", Consolas, "Courier New", monospace`;
       a.textBaseline = "middle";
       a.textAlign = "center";
       PAL.forEach((c, pi) => {
