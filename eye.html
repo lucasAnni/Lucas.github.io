@@ -6,13 +6,13 @@
 <title>ASCII Eye</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600&display=swap">
 <style>
-  html, body { margin: 0; height: 100%; background: #0a0405; overflow: hidden; cursor: crosshair; }
+  html, body { margin: 0; height: 100%; background: #13111d; overflow: hidden; cursor: crosshair; }
   canvas { display: block; width: 100vw; height: 100vh; }
 </style>
 </head>
 <body>
 <canvas id="eye"></canvas>
 <script src="eye.js"></script>
-<script>AsciiEye(document.getElementById("eye"), { cell: 9, fps: 30 });</script>
+<script>AsciiEye(document.getElementById("eye"), { cell: 9, fps: 30, palette: /crimson/.test(location.hash) ? "crimson" : "soft" });</script>
 </body>
 </html>

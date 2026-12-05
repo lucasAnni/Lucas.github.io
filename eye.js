@@ -25,7 +25,8 @@
   const FSTART = GROUPS.join("").length;
   const LV = GROUPS.length - 1;
 
-  const PAL = [
+  const PALETTES = {};
+  PALETTES.crimson = [
     "#0a0405", //  0 фон
     "#2c070c", //  1 кожа тёмная
     "#4d0c15", //  2 кожа
@@ -42,6 +43,26 @@
     "#5e0b16", // 13 кайма радужки
   ];
 
+  // нежная: сумеречный фиолетовый, лаванда, мята и пудрово-розовый
+  PALETTES.soft = [
+    "#14121f", //  0 фон
+    "#1f1b30", //  1 кожа тёмная
+    "#2c2645", //  2 кожа
+    "#4a4170", //  3 тёмная лаванда
+    "#7d6fb8", //  4 лаванда
+    "#b9a8f0", //  5 светлая сирень
+    "#8b8aa3", //  6 белок в тени
+    "#cfcde0", //  7 белок
+    "#f1eff8", //  8 белок на свету
+    "#ffffff", //  9 блик
+    "#9fe3d0", // 10 мятная радужка у зрачка
+    "#f2b8cf", // 11 розоватый уголок
+    "#b07f99", // 12 уголок в тени
+    "#2a2347", // 13 кайма радужки
+  ];
+  const BAND = { crimson: "rgba(232, 50, 77, .18)", soft: "rgba(242, 167, 195, .16)" };
+
+
   function hash(x, y) {
     const h = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
     return h - Math.floor(h);
@@ -57,7 +78,8 @@
   const norm = v => { const m = Math.hypot(v[0], v[1], v[2]); return [v[0] / m, v[1] / m, v[2] / m]; };
 
   function AsciiEye(canvas, opts) {
-    const o = Object.assign({ cell: 8, idle: true, fps: 30, churn: 7 }, opts || {});
+    const o = Object.assign({ cell: 8, idle: true, fps: 30, churn: 7, palette: "soft" }, opts || {});
+    let palName = PALETTES[o.palette] ? o.palette : "soft", PAL = PALETTES[palName];
     const ctx = canvas.getContext("2d");
     const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -68,6 +90,12 @@
     let yaw = 0, pitch = 0, tyaw = 0, tpitch = 0;
     let lastMove = -1e9, nextSaccade = 0;
     let nextBlink = 3 + Math.random() * 4, blinkT = -1;
+    // пробуждение: глаз закрыт, пока не вызовут wake()
+    let wakeT = o.sleep ? null : -10;
+    // зрачок: текущее и целевое расширение
+    let dilCur = 1, dilTarget = 1, dilHoldUntil = 0;
+    // помехи
+    let glitchUntil = 0, nextGlitch = 6 + Math.random() * 6;
 
     function buildAtlas() {
       atlas = document.createElement("canvas");
@@ -171,6 +199,15 @@
           else open = 0.04 + 0.96 * Math.abs(Math.cos(p * Math.PI));
         }
       }
+      // медленное, неровное открытие при пробуждении
+      if (wakeT === null) open = 0.015;
+      else {
+        const w = (t - wakeT) / 2.2;
+        if (w < 1) {
+          const ease = w < 0.35 ? w / 0.35 * 0.25 : w < 0.5 ? 0.25 - (w - 0.35) / 0.15 * 0.15 : 0.1 + (w - 0.5) / 0.5 * 0.9;
+          open = Math.min(open, Math.max(0.015, ease * ease * (3 - 2 * ease)));
+        }
+      }
 
       const gx = Math.sin(yaw) * Math.cos(pitch), gy = Math.sin(pitch), gz = Math.cos(yaw) * Math.cos(pitch);
       let e1x = gz, e1z = -gx; { const m = Math.hypot(e1x, e1z) || 1; e1x /= m; e1z /= m; }
@@ -183,7 +220,9 @@
       const [h2x, h2y, h2z] = hd(0.12, 0.1);
       const HL1 = Math.cos(0.055), HL2 = Math.cos(0.03);
 
-      const dil = 1 + 0.07 * Math.sin(t * 0.6) + 0.04 * Math.sin(t * 1.9);
+      if (t > dilHoldUntil) dilTarget = 1;
+      dilCur += (dilTarget - dilCur) * 0.12;
+      const dil = dilCur * (1 + 0.07 * Math.sin(t * 0.6) + 0.04 * Math.sin(t * 1.9));
       const IRIS = 0.45, PUP = 0.17 * dil, R = 0.93;
 
       ctx.fillStyle = PAL[0];
@@ -284,11 +323,28 @@
       }
     }
 
+    // помехи: горизонтальные полосы съезжают, как на старом телевизоре
+    function glitchPass(t) {
+      if (reduce) return;
+      if (wakeT !== null && t > nextGlitch) { glitchUntil = t + 0.12 + Math.random() * 0.18; nextGlitch = t + 7 + Math.random() * 9; }
+      if (t > glitchUntil) return;
+      const n = 3 + Math.floor(Math.random() * 5);
+      for (let k = 0; k < n; k++) {
+        const h = Math.max(ch, Math.floor(Math.random() * canvas.height * 0.08));
+        const y = Math.floor(Math.random() * (canvas.height - h));
+        const dx = Math.round((Math.random() - 0.5) * canvas.width * 0.08);
+        ctx.drawImage(canvas, 0, y, canvas.width, h, dx, y, canvas.width, h);
+      }
+      // алая полоса развёртки
+      ctx.fillStyle = BAND[palName];
+      ctx.fillRect(0, Math.floor(Math.random() * canvas.height), canvas.width, ch);
+    }
+
     let running = true, last = 0;
     const step = 1000 / o.fps;
     function loop(now) {
       if (!running) return;
-      if (now - last >= step) { last = now; draw(now / 1000); }
+      if (now - last >= step) { last = now; const t = now / 1000; draw(t); glitchPass(t); }
       requestAnimationFrame(loop);
     }
 
@@ -301,7 +357,16 @@
       running = !document.hidden;
       if (running) requestAnimationFrame(loop);
     });
-    return { resize };
+    const now = () => performance.now() / 1000;
+    return {
+      resize,
+      wake() { if (wakeT === null) { wakeT = now(); glitchUntil = wakeT + 2.4 + 0.25; } },
+      blink() { if (blinkT < 0) blinkT = now(); },
+      pupil(scale, hold) { dilTarget = scale; dilHoldUntil = now() + (hold || 0.6); },
+      palette(name) { if (PALETTES[name]) { palName = name; PAL = PALETTES[name]; buildAtlas(); glitchUntil = now() + 0.3; } },
+      glitch(dur) { glitchUntil = now() + (dur || 0.25); },
+      lookAt(x, y) { onMove({ clientX: x, clientY: y }); },
+    };
   }
 
   window.AsciiEye = AsciiEye;

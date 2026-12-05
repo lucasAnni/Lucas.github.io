@@ -34,7 +34,7 @@
   function gw(root, cam) {
     cam.position.set(0, 2.3, 7.4); cam.lookAt(0, 1.9, 0);
     const g = new THREE.Group(); g.position.y = 1.95; root.add(g);
-    const shell = ps1(0x1b1b1f), gold = ps1(0xc9a227), goldDark = ps1(0x8a6d17);
+    const shell = ps1(0x1f6b45), gold = ps1(0xd4ad3a), goldDark = ps1(0x9a7a1c);   // зелёный корпус с золотом
     g.add(box(3.6, 2.3, .34, shell));
     // золотая окантовка по краю
     [[0, 1.13, 3.6, .06], [0, -1.13, 3.6, .06]].forEach(([x, y, w, h]) => { const b = box(w, h, .36, gold); b.position.set(x, y, 0); g.add(b); });
@@ -69,9 +69,10 @@
       stex.needsUpdate = true;
     }
     paintScreen(0);
-    const bezel = box(1.9, 1.5, .04, ps1(0x0d0d10)); bezel.position.set(0, .12, .18); g.add(bezel);
-    const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.2), ps1(0xffffff, { map: stex, emissive: 0x222222 }));
-    screen.position.set(0, .12, .205); g.add(screen);
+    const bezel = box(1.9, 1.5, .04, ps1(0x0d1a12)); bezel.position.set(0, .12, .18); g.add(bezel);
+    // экран без освещения и без дрожания вершин, вынесен над рамкой: так рамка его не пробивает
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 1.2), new THREE.MeshBasicMaterial({ map: stex, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    screen.position.set(0, .12, .235); g.add(screen);
 
     // крестовина
     const dp = new THREE.Group(); dp.position.set(-1.3, -.15, .19); g.add(dp);
@@ -129,34 +130,44 @@
     };
   }
 
-  // ---------- Яндекс Станция Лайт ----------
-  function alice(root, cam) {
-    cam.position.set(0, 3.0, 7.6); cam.lookAt(0, 1.0, 0);
-    const g = new THREE.Group(); root.add(g);
-    const body = cyl(1.35, 1.45, 1.7, 10, ps1(0x7a4fd8)); body.position.y = .95; g.add(body);
-    for (let i = 0; i < 3; i++) { const b = cyl(1.37 + i * .02, 1.39 + i * .02, .06, 10, ps1(0x6a42c2)); b.position.y = .45 + i * .5; g.add(b); }
-    const bottom = cyl(1.3, 1.25, .12, 10, ps1(0x17161c)); bottom.position.y = .06; g.add(bottom);
-    const cap = cyl(1.33, 1.35, .14, 10, ps1(0x1b1a22)); cap.position.y = 1.87; g.add(cap);
-    const ringMat = ps1(0x221840, { emissive: 0x9b6bff, emissiveIntensity: 1 });
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(.72, .09, 4, 12), ringMat); ring.rotation.x = Math.PI / 2; ring.position.y = 1.95; g.add(ring);
-    [[0, .35], [.35, 0], [0, -.35], [-.35, 0]].forEach(([x, z]) => { const b = box(.16, .05, .16, ps1(0x3a3946)); b.position.set(x, 1.96, z); g.add(b); });
-    const waves = [0, 1, 2].map(() => {
-      const w = new THREE.Mesh(new THREE.TorusGeometry(1.7, .03, 3, 14), ps1(0x000000, { emissive: 0x7aa8ff, transparent: true, opacity: .6 }));
-      w.rotation.x = Math.PI / 2; w.position.y = 1.95; g.add(w); return w;
-    });
-    const c1 = new THREE.Color(0x9b6bff), c2 = new THREE.Color(0x4fb7ff);
-    return t => {
-      ringMat.emissive.copy(c1).lerp(c2, .5 + .5 * Math.sin(t * 2.2));
-      ringMat.emissiveIntensity = .7 + .5 * Math.abs(Math.sin(t * 5));
-      waves.forEach((w, i) => {
-        const p = (t * .45 + i / 3) % 1;
-        w.scale.setScalar(.6 + p * 1.1); w.position.y = 1.95 + p * .4; w.material.opacity = (1 - p) * .55;
+
+  // ---------- значок Home Assistant ----------
+  function ha(root, cam) {
+    cam.position.set(0, 2.2, 7.2); cam.lookAt(0, 1.9, 0);
+    const g = new THREE.Group(); g.position.y = 1.85; root.add(g);
+    const house = new THREE.Shape();
+    house.moveTo(-1.3, -1.25); house.lineTo(1.3, -1.25); house.lineTo(1.3, .35); house.lineTo(0, 1.55); house.lineTo(-1.3, .35); house.closePath();
+    const hg = new THREE.ExtrudeGeometry(house, { depth: .3, bevelEnabled: false }); hg.translate(0, 0, -.15);
+    g.add(new THREE.Mesh(hg, ps1(0x18bcf2)));
+    const roofEdge = new THREE.Shape();
+    roofEdge.moveTo(-1.42, .3); roofEdge.lineTo(0, 1.7); roofEdge.lineTo(1.42, .3); roofEdge.lineTo(1.3, .3); roofEdge.lineTo(0, 1.55); roofEdge.lineTo(-1.3, .3); roofEdge.closePath();
+    const rg = new THREE.ExtrudeGeometry(roofEdge, { depth: .36, bevelEnabled: false }); rg.translate(0, 0, -.18);
+    g.add(new THREE.Mesh(rg, ps1(0x0f8fc0)));
+    // «схема» внутри: ствол, две ветки, три узла
+    const lineMat = ps1(0xffffff), nodeMat = ps1(0xffffff, { emissive: 0x7fdcff, emissiveIntensity: .3 });
+    const nodes = [];
+    [1, -1].forEach(side => {
+      const z = side * .17;
+      const seg = (x1, y1, x2, y2) => {
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        const b = box(.1, len, .05, lineMat); b.position.set((x1 + x2) / 2, (y1 + y2) / 2, z);
+        b.rotation.z = Math.atan2(x1 - x2, y2 - y1); g.add(b);
+      };
+      seg(0, -1.25, 0, .35);
+      seg(0, -.55, -.5, -.05);
+      seg(0, -.15, .5, .35);
+      [[0, .5], [-.62, .07], [.62, .47]].forEach(([x, y]) => {
+        const n = new THREE.Mesh(new THREE.TorusGeometry(.13, .05, 4, 8), nodeMat); n.position.set(x, y, z); g.add(n); nodes.push(n);
       });
-      g.position.y = Math.sin(t * 1.4) * .06;
+    });
+    return t => {
+      g.position.y = 1.85 + Math.sin(t * 1.5) * .1;
+      g.rotation.z = Math.sin(t * .8) * .06;
+      nodeMat.emissiveIntensity = .3 + .7 * Math.max(0, Math.sin(t * 2.4));
     };
   }
 
-  // ---------- обложки (оригинальные фан-рисунки, без логотипов) ----------
+  // ---------- коробки игр ----------
   function rnd(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
   function coverTexture(draw) {
     const c = document.createElement("canvas"); c.width = 192; c.height = 168;
@@ -266,22 +277,29 @@
     };
   }
 
-  const MODELS = { gw, tg, alice, cp: jewel(drawCP, "#f5e94a", "cyberpunk.webp"), wi: jewel(drawWI, "#d0574f", "witcher.jpg") };
+  const MODELS = { gw, tg, ha, cp: jewel(drawCP, "#f5e94a", "cyberpunk.webp"), wi: jewel(drawWI, "#d0574f", "witcher.jpg") };
+
+  const THEMES = {
+    soft:    { bg: 0x100e1a, rim: 0xb9a8f0, floor: 0x1c1830, ring: 0x4a4170 },
+    crimson: { bg: 0x070304, rim: 0xe8324d, floor: 0x1a0d10, ring: 0x5a1420 },
+  };
+  let currentTheme = (document.documentElement.dataset.palette === "crimson") ? "crimson" : "soft";
 
   function viewer(canvas, build) {
     let renderer;
     try { renderer = new THREE.WebGLRenderer({ canvas, antialias: false }); } catch (e) { return null; }
     renderer.setPixelRatio(1);
     const scene = new THREE.Scene();
-    const bg = 0x070304;
+    const T = THEMES[currentTheme];
+    const bg = T.bg;
     scene.background = new THREE.Color(bg);
     scene.fog = new THREE.Fog(bg, 9, 18);
     const cam = new THREE.PerspectiveCamera(36, 4 / 3, .1, 60);
     scene.add(new THREE.HemisphereLight(0xfff0e0, 0x1a1018, .75));
     const key = new THREE.DirectionalLight(0xffffff, .75); key.position.set(4, 6, 5); scene.add(key);
-    const rim = new THREE.DirectionalLight(0xe8324d, .45); rim.position.set(-5, 2, -4); scene.add(rim);
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(4.2, 10), ps1(0x1a0d10)); floor.rotation.x = -Math.PI / 2; scene.add(floor);
-    const ring = new THREE.Mesh(new THREE.RingGeometry(4.2, 4.35, 10), ps1(0x5a1420)); ring.rotation.x = -Math.PI / 2; ring.position.y = .005; scene.add(ring);
+    const rim = new THREE.DirectionalLight(T.rim, .45); rim.position.set(-5, 2, -4); scene.add(rim);
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(4.2, 10), ps1(T.floor)); floor.rotation.x = -Math.PI / 2; scene.add(floor);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(4.2, 4.35, 10), ps1(T.ring)); ring.rotation.x = -Math.PI / 2; ring.position.y = .005; scene.add(ring);
     const root = new THREE.Group(); scene.add(root);
     const tick = build(root, cam);
     const resize = () => {
@@ -292,7 +310,7 @@
     };
     const ro = new ResizeObserver(resize); ro.observe(canvas);
     resize();
-    return { canvas, renderer, scene, cam, root, tick };
+    return { canvas, renderer, scene, cam, root, tick, rim, floor, ring };
   }
 
   const views = canvases.map(c => MODELS[c.dataset.model] && viewer(c, MODELS[c.dataset.model])).filter(Boolean);
@@ -310,4 +328,14 @@
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+
+  window.PS1Theme = name => {
+    if (!THEMES[name]) return;
+    currentTheme = name;
+    const T = THEMES[name];
+    views.forEach(v => {
+      v.scene.background.setHex(T.bg); v.scene.fog.color.setHex(T.bg);
+      v.rim.color.setHex(T.rim); v.floor.material.color.setHex(T.floor); v.ring.material.color.setHex(T.ring);
+    });
+  };
 })();

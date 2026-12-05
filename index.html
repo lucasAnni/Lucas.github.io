@@ -6,19 +6,32 @@
 <title>Lucas Coffin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap">
+<script>try { if (localStorage.getItem("palette") === "crimson") document.documentElement.dataset.palette = "crimson"; } catch (e) {}</script>
 <style>
 /* Личная страница. Фон: ASCII-глаз. Разделы по хешу. Модели PS1 в проектах и играх. */
 :root {
-  --bg: #0a0405;
-  --panel: #120809;
-  --line: #2e1519;
-  --fg: #e9e2de;
-  --muted: #9a8a85;
-  --acc: #e8324d;
+  /* нежная тема (по умолчанию): сумеречная лаванда, розовый акцент, мятный второй */
+  --bg: #13111d;
+  --panel: #1b1829;
+  --line: #312b4a;
+  --fg: #ece9f5;
+  --muted: #a6a2bd;
+  --acc: #f2a7c3;
+  --acc2: #9fe3d0;
+  --vp: #100e1a;
+  --glow: rgba(242, 167, 195, .22);
+  --ab1: rgba(242, 167, 195, .8);
+  --ab2: rgba(159, 227, 208, .5);
+  --boot: #d9d4ea;
   --head: "IBM Plex Mono", Consolas, monospace;
   --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --mono: "IBM Plex Mono", Consolas, monospace;
   color-scheme: dark;
+}
+html[data-palette="crimson"] {
+  --bg: #0a0405; --panel: #120809; --line: #2e1519; --fg: #e9e2de; --muted: #9a8a85;
+  --acc: #e8324d; --acc2: #50dcff; --vp: #070304; --glow: rgba(232, 50, 77, .25);
+  --ab1: rgba(232, 50, 77, .85); --ab2: rgba(80, 220, 255, .45); --boot: #d8cfc9;
 }
 * { box-sizing: border-box; min-width: 0; }
 body {
@@ -34,6 +47,9 @@ a { color: inherit; }
 
 #eye { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; display: block; pointer-events: none; transition: opacity .4s ease; }
 body:not(.home) #eye { opacity: .25; }
+#moon { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; display: block; pointer-events: none; opacity: 0; transition: opacity .5s ease; }
+body.moonbg #moon { opacity: .55; }
+body.moonbg #eye { opacity: 0; }
 
 .wrap {
   position: relative; z-index: 1;
@@ -64,6 +80,11 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .lang button:hover { color: var(--fg); }
 .lang button[aria-pressed="true"] { color: var(--bg); background: var(--fg); }
 .lang button:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; }
+.tools { display: flex; gap: .5rem; align-items: center; }
+.theme { font: 500 1rem var(--head); color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 4px; min-width: 44px; min-height: 40px; cursor: pointer; display: grid; place-items: center; }
+.theme:hover { color: var(--fg); }
+.theme:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.theme i { display: block; width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(90deg, var(--acc) 50%, var(--acc2) 50%); }
 .lang #l-old { font-family: "IBM Plex Serif", Georgia, "Times New Roman", serif; }
 
 main { position: relative; z-index: 1; }
@@ -78,9 +99,16 @@ h2 { font: 700 clamp(2rem, 5vw, 3rem)/1.05 var(--head); margin: 0 0 1.5rem; }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 1rem; margin-top: 1rem; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 1rem 1.1rem 1.15rem; display: grid; align-content: start; gap: .45rem; }
 .card h3 { font: 600 1.35rem/1.2 var(--head); margin: 0; }
+.card { position: relative; }
+.cardlink { color: inherit; text-decoration: none; }
+.cardlink::after { content: ""; position: absolute; inset: 0; z-index: 1; }   /* вся карточка кликабельна */
+.cardlink:focus-visible { outline: none; }
+.card:has(.cardlink:focus-visible) { outline: 2px solid var(--acc); outline-offset: 2px; }
+.card:has(.cardlink) { cursor: pointer; }
+.card .gh { font: 500 .85rem var(--mono); color: var(--acc); }
 .card p { margin: 0; color: var(--muted); }
 
-.vp { margin: -1rem -1.1rem .5rem; background: #070304; border-bottom: 1px solid var(--line); }
+.vp { margin: -1rem -1.1rem .5rem; background: var(--vp); border-bottom: 1px solid var(--line); }
 .vp canvas { display: block; width: 100%; max-width: 100%; aspect-ratio: 4 / 3; height: auto; image-rendering: pixelated; }
 .nogl { display: grid; place-items: center; aspect-ratio: 4 / 3; color: var(--muted); font-size: .9rem; padding: 1rem; text-align: center; }
 
@@ -101,11 +129,51 @@ h2 { font: 700 clamp(2rem, 5vw, 3rem)/1.05 var(--head); margin: 0 0 1.5rem; }
 footer { position: relative; z-index: 1; border-top: 1px solid var(--line); background: var(--bg); }
 footer .wrap { padding-block: 1.1rem; color: var(--muted); font-size: .9rem; }
 
-@media (prefers-reduced-motion: reduce) { #eye { transition: none; } }
+/* --- кинескоп поверх всего --- */
+.crt { position: fixed; inset: 0; z-index: 20; pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px),
+    radial-gradient(130% 100% at 50% 50%, transparent 55%, rgba(0,0,0,.75) 100%);
+  animation: flicker 6s infinite steps(1);
+}
+@keyframes flicker { 0%, 100% { opacity: 1; } 31% { opacity: .92; } 32% { opacity: 1; } 77% { opacity: .95; } 78% { opacity: 1; } }
+
+/* --- заголовок с расслоением цветов --- */
+.home-hero h1 { position: relative; letter-spacing: -.02em;
+  text-shadow: -2px 0 var(--ab1), 2px 0 var(--ab2), 0 2px 24px #000; }
+.home-hero h1.shake { animation: shake .18s steps(2) 2; }
+@keyframes shake { 0% { transform: translate(0); } 50% { transform: translate(-4px, 1px) skewX(-6deg); } 100% { transform: translate(3px, -1px); } }
+.caret::after { content: "_"; color: var(--acc); animation: caret 1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+
+/* --- вход в раздел: развёртка сверху вниз --- */
+.view.enter { animation: scanin .45s steps(9) both; }
+@keyframes scanin { from { clip-path: inset(0 0 100% 0); filter: brightness(2) saturate(0); } to { clip-path: inset(0 0 0 0); filter: none; } }
+
+/* --- карточки отзываются на наведение --- */
+.card { transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
+.card:hover { border-color: var(--acc); box-shadow: 0 0 0 1px var(--acc), 0 0 32px var(--glow); transform: translateY(-2px); }
+
+/* --- загрузка --- */
+#boot { position: fixed; inset: 0; z-index: 30; background: #000; color: var(--boot);
+  font: 15px/1.7 var(--mono); padding: max(24px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) 24px max(24px, env(safe-area-inset-left, 0px));
+  display: grid; align-content: start; cursor: pointer; }
+#boot .ok { color: var(--acc2); } #boot .red { color: var(--acc); }
+#boot .skip { position: fixed; right: max(24px, env(safe-area-inset-right, 0px)); bottom: max(24px, env(safe-area-inset-bottom, 0px)); color: #5c534f; font-size: 13px; }
+#boot.out { animation: bootout .5s steps(6) forwards; }
+@keyframes bootout { 0% { clip-path: inset(0); } 70% { clip-path: inset(48% 0 48% 0); background: #fff; } 100% { clip-path: inset(50% 0 50% 0); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  #eye, .card { transition: none; }
+  .crt, .view.enter, .home-hero h1.shake, .caret::after { animation: none; }
+}
 </style>
 </head>
 <body class="home">
+<div id="boot" aria-hidden="true"><div id="boot-lines"></div><span class="skip">нажми, чтобы пропустить</span></div>
+<div class="crt" aria-hidden="true"></div>
 <canvas id="eye" aria-hidden="true"></canvas>
+<canvas id="moon" aria-hidden="true"></canvas>
 
 <header class="top">
   <div class="wrap">
@@ -116,10 +184,13 @@ footer .wrap { padding-block: 1.1rem; color: var(--muted); font-size: .9rem; }
       <a href="#games" data-v="games" data-t="nav_games">игры</a>
       <a href="#contacts" data-v="contacts" data-t="nav_contacts">контакты</a>
     </nav>
+    <div class="tools">
+    <button type="button" class="theme" id="theme" aria-label="Сменить цвета" title="цвета"><i></i></button>
     <div class="lang" role="group" aria-label="Язык">
       <button type="button" id="l-ru" data-lang="ru">ру</button>
       <button type="button" id="l-en" data-lang="en">en</button>
       <button type="button" id="l-old" data-lang="old" title="дореформенная орѳографія">ѣ</button>
+    </div>
     </div>
   </div>
 </header>
@@ -127,8 +198,8 @@ footer .wrap { padding-block: 1.1rem; color: var(--muted); font-size: .9rem; }
 <main>
   <section class="view" id="v-home">
     <div class="wrap home-hero">
-      <h1>lucas coffin</h1>
-      <p data-t="tagline">прошиваю железки и ковыряю умный дом</p>
+      <h1 id="hero-name">lucas coffin</h1>
+      <p data-t="tagline" id="tagline">прошиваю железки и ковыряю умный дом</p>
     </div>
   </section>
 
@@ -143,17 +214,14 @@ footer .wrap { padding-block: 1.1rem; color: var(--muted); font-size: .9rem; }
         </article>
         <article class="card">
           <div class="vp"><canvas class="ps1" data-model="tg" aria-label="Значок Telegram"></canvas></div>
-          <h3 data-t="tg_t">Бот для принтера</h3>
+          <h3><a class="cardlink" href="https://github.com/lucasAnni/ha-ad5x-telegram-bot" target="_blank" rel="noopener" data-t="tg_t">Бот для принтера</a></h3>
           <p data-t="tg_p">Бот в Telegram для моего AD5X. Показывает, что с печатью, присылает фото, ставит на паузу и запускает файлы. Работает по локалке, без облака.</p>
-        </article>
-        <article class="card">
-          <div class="vp"><canvas class="ps1" data-model="alice" aria-label="Яндекс Станция Лайт"></canvas></div>
-          <h3 data-t="al_t">Алиса на Gemini</h3>
-          <p data-t="al_p">Прошил Станцию Лайт и подключил её к Gemini через свой прокси.</p>
+          <span class="gh">github ↗</span>
         </article>
       </div>
       <div class="grid2">
         <article class="card">
+          <div class="vp"><canvas class="ps1" data-model="ha" aria-label="Значок Home Assistant"></canvas></div>
           <h3>Device 3D Card</h3>
           <p data-t="d3_p">Карточка для Home Assistant с лампой в 3D. Нажимаешь на лампу на экране, и включается настоящая.</p>
         </article>
@@ -196,6 +264,7 @@ footer .wrap { padding-block: 1.1rem; color: var(--muted); font-size: .9rem; }
         <div class="contact"><span class="w">Telegram</span><a href="https://t.me/bokutosan2020" target="_blank" rel="noopener">@bokutosan2020</a><button class="copy" type="button" id="c-tg" data-copy="@bokutosan2020"  data-t="copy">копировать</button></div>
         <div class="contact"><span class="w">TikTok</span><a href="https://www.tiktok.com/@lucas.coffin" target="_blank" rel="noopener">@lucas.coffin</a><button class="copy" type="button" id="c-tt" data-copy="https://www.tiktok.com/@lucas.coffin"  data-t="copy">копировать</button></div>
         <div class="contact"><span class="w">Steam</span><a href="https://steamcommunity.com/id/LucasCoffin/" target="_blank" rel="noopener">LucasCoffin</a><button class="copy" type="button" id="c-st" data-copy="https://steamcommunity.com/id/LucasCoffin/"  data-t="copy">копировать</button></div>
+        <div class="contact"><span class="w">GitHub</span><a href="https://github.com/lucasAnni" target="_blank" rel="noopener">lucasAnni</a><button class="copy" type="button" id="c-gh" data-copy="https://github.com/lucasAnni"  data-t="copy">копировать</button></div>
       </div>
     </div>
   </section>
@@ -204,11 +273,88 @@ footer .wrap { padding-block: 1.1rem; color: var(--muted); font-size: .9rem; }
 <footer><div class="wrap">lucas coffin, 2026</div></footer>
 
 <script src="eye.js"></script>
+<script src="moon.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="ps1.js"></script>
 <script>
 {
-  if (window.AsciiEye) AsciiEye(document.getElementById("eye"), { cell: 9, fps: 30 });
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const moon = window.AsciiMoon ? AsciiMoon(document.getElementById("moon"), { art: "art/games.txt", palette: document.documentElement.dataset.palette === "crimson" ? "crimson" : "soft" }) : null;
+  const eye = window.AsciiEye ? AsciiEye(document.getElementById("eye"), { cell: 9, fps: 30, sleep: true, palette: document.documentElement.dataset.palette === "crimson" ? "crimson" : "soft" }) : null;
+
+  // расшифровка текста: символы перебираются и встают на место слева направо
+  const NOISE = "@#%&$8XZ*+=-:;.!?/\\|<>01ѣ";
+  function scramble(el, dur) {
+    if (!el || reduce) return;
+    const final = el.textContent, n = final.length, t0 = performance.now(), D = dur || 700;
+    if (el._scr) cancelAnimationFrame(el._scr);
+    const step = now => {
+      const p = Math.min(1, (now - t0) / D);
+      let out = "";
+      for (let i = 0; i < n; i++) {
+        const c = final[i];
+        out += (c === " " || i / n < p * 1.15 - 0.15) ? c : NOISE[(Math.random() * NOISE.length) | 0];
+      }
+      el.textContent = p < 1 ? out : final;
+      if (p < 1) el._scr = requestAnimationFrame(step);
+    };
+    el._scr = requestAnimationFrame(step);
+  }
+  // печать строки по буквам
+  function typeIn(el, speed) {
+    if (!el || reduce) return;
+    const final = el.textContent; el.textContent = ""; el.classList.add("caret");
+    let i = 0;
+    const tick = () => { el.textContent = final.slice(0, ++i); el._type = i < final.length ? setTimeout(tick, speed || 32) : 0; };
+    el._type = setTimeout(tick, 200);
+  }
+
+  // загрузочный экран: один раз за сессию
+  const boot = document.getElementById("boot");
+  const lines = document.getElementById("boot-lines");
+  let booted = false;
+  function finishBoot() {
+    if (booted) return; booted = true;
+    boot.classList.add("out");
+    setTimeout(() => boot.remove(), 520);
+    if (eye) eye.wake();
+    const h = document.getElementById("hero-name");
+    setTimeout(() => { scramble(h, 1100); h.classList.add("shake"); setTimeout(() => h.classList.remove("shake"), 400); }, 300);
+    setTimeout(() => typeIn(document.getElementById("tagline"), 28), 900);
+    try { sessionStorage.setItem("booted", "1"); } catch (e) {}
+  }
+  let seen = false; try { seen = sessionStorage.getItem("booted") === "1"; } catch (e) {}
+  if (reduce || seen) { boot.remove(); booted = true; if (eye) eye.wake(); }
+  else {
+    const L = [
+      ["LC-BIOS 0.7 · lucas coffin", ""],
+      ["memory check ............ 2048K ", "ok"],
+      ["cd-rom .................. ", "ok"],
+      ["nodemcu v3 .............. ", "ok"],
+      ["proxy ................... ", "ok"],
+      ["loading eye.sys ......... ", "ok"],
+      ["", ""],
+      ["it is awake", "red"],
+    ];
+    L.forEach(([txt, tag], i) => setTimeout(() => {
+      if (booted) return;
+      const d = document.createElement("div");
+      if (tag === "red") { d.className = "red"; d.textContent = txt; }
+      else { d.textContent = txt; if (tag) { const s = document.createElement("span"); s.className = "ok"; s.textContent = tag; d.appendChild(s); } }
+      lines.appendChild(d);
+    }, 120 + i * 190));
+    setTimeout(finishBoot, 120 + L.length * 190 + 500);
+    boot.addEventListener("click", finishBoot);
+    addEventListener("keydown", finishBoot, { once: true });
+  }
+
+  // глаз отзывается: на ссылки и кнопки зрачок расширяется, клик по пустому месту заставляет моргнуть
+  if (eye) {
+    document.addEventListener("pointerover", e => { if (e.target.closest("a, button, .card")) eye.pupil(1.45, 0.9); });
+    document.addEventListener("pointerdown", e => {
+      if (!e.target.closest("a, button, input")) { eye.blink(); eye.pupil(0.7, 0.5); }
+    });
+  }
 
   const VIEWS = ["home", "projects", "about", "games", "contacts"];
   function show() {
@@ -219,7 +365,17 @@ footer .wrap { padding-block: 1.1rem; color: var(--muted); font-size: .9rem; }
       if (a.dataset.v === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     document.body.classList.toggle("home", v === "home");
+    const moonbg = v === "games" || v === "about";   // сцена с Землёй вместо глаза
+    document.body.classList.toggle("moonbg", moonbg);
+    if (moon) moon.active(moonbg);
     window.scrollTo(0, 0);
+    // вход в раздел: развёртка, помеха на глазу, заголовок расшифровывается
+    const sec = document.getElementById("v-" + v);
+    if (!reduce && booted) {
+      sec.classList.remove("enter"); void sec.offsetWidth; sec.classList.add("enter");
+      if (eye) eye.glitch(0.2);
+      sec.querySelectorAll("h2, h3").forEach((el, i) => setTimeout(() => scramble(el.querySelector("a") || el, 500), i * 60));
+    }
   }
   addEventListener("hashchange", show);
   show();
@@ -233,8 +389,6 @@ footer .wrap { padding-block: 1.1rem; color: var(--muted); font-size: .9rem; }
       gw_p: "Прошил Game & Watch (Zelda) и подключил через NodeMCU v3. Теперь вместо игр на нём показания умного дома.",
       tg_t: "Бот для принтера",
       tg_p: "Бот в Telegram для моего AD5X. Показывает, что с печатью, присылает фото, ставит на паузу и запускает файлы. Работает по локалке, без облака.",
-      al_t: "Алиса на Gemini",
-      al_p: "Прошил Станцию Лайт и подключил её к Gemini через свой прокси.",
       d3_p: "Карточка для Home Assistant с лампой в 3D. Нажимаешь на лампу на экране, и включается настоящая.",
       gl_t: "Голос ГЛаДОС",
       gl_p: "Сделал голос ГЛаДОС на Piper TTS. Работает локально.",
@@ -250,8 +404,6 @@ footer .wrap { padding-block: 1.1rem; color: var(--muted); font-size: .9rem; }
       gw_p: "Flashed a Game & Watch (Zelda) and hooked it up through a NodeMCU v3. Now it shows smart home stats instead of games.",
       tg_t: "Printer bot",
       tg_p: "A Telegram bot for my AD5X. Shows how the print is going, sends photos, pauses and starts files. Runs over the local network, no cloud.",
-      al_t: "Alice on Gemini",
-      al_p: "Flashed a Yandex Station Lite and connected it to Gemini through my own proxy.",
       d3_p: "A Home Assistant card with a 3D lamp. Tap the lamp on screen and the real one turns on.",
       gl_t: "GLaDOS voice",
       gl_p: "Made a GLaDOS voice with Piper TTS. Runs locally.",
@@ -267,8 +419,6 @@ footer .wrap { padding-block: 1.1rem; color: var(--muted); font-size: .9rem; }
       gw_p: "Перепрошилъ Game & Watch (Zelda) и подключилъ черезъ NodeMCU v3. Нынѣ вмѣсто игръ на нёмъ показанія умнаго дома.",
       tg_t: "Ботъ для печатнаго станка",
       tg_p: "Ботъ въ Telegram для моего AD5X. Сказываетъ, какъ идётъ печать, шлётъ фотографическія карточки, ставитъ на паузу и запускаетъ файлы. Работаетъ по мѣстной сѣти, безъ облака.",
-      al_t: "Алиса на Gemini",
-      al_p: "Перепрошилъ Станцію Лайтъ и подключилъ её къ Gemini черезъ свой проксі.",
       d3_p: "Карточка для Home Assistant съ лампою въ трёхъ измѣреніяхъ. Нажимаешь на лампу на экранѣ, и зажигается настоящая.",
       gl_t: "Голосъ ГЛаДОС",
       gl_p: "Сдѣлалъ голосъ ГЛаДОС на Piper TTS. Работаетъ на мѣстѣ, безъ облака.",
@@ -283,13 +433,28 @@ footer .wrap { padding-block: 1.1rem; color: var(--muted); font-size: .9rem; }
   function setLang(l) {
     lang = l;
     const d = T[l];
-    document.querySelectorAll("[data-t]").forEach(el => { const s = d[el.dataset.t]; if (s) el.textContent = s; });
+    document.querySelectorAll("[data-t]").forEach(el => {
+      const s = d[el.dataset.t]; if (!s) return;
+      if (el._scr) { cancelAnimationFrame(el._scr); el._scr = 0; }
+      if (el._type) { clearTimeout(el._type); el._type = 0; el.classList.remove("caret"); }
+      el.textContent = s;
+    });
     document.documentElement.lang = l === "en" ? "en" : "ru";
     document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
     try { localStorage.setItem("lang", l); } catch (e) {}
   }
   document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
   setLang(lang);
+
+  // смена цветов: нежная ↔ красная
+  document.getElementById("theme").addEventListener("click", () => {
+    const next = document.documentElement.dataset.palette === "crimson" ? "soft" : "crimson";
+    if (next === "crimson") document.documentElement.dataset.palette = "crimson"; else delete document.documentElement.dataset.palette;
+    if (eye) { eye.palette(next); eye.glitch(.25); }
+    if (window.PS1Theme) PS1Theme(next);
+    if (moon) moon.palette(next);
+    try { localStorage.setItem("palette", next); } catch (e) {}
+  });
 
   document.querySelectorAll(".copy").forEach(btn => {
     btn.addEventListener("click", async () => {
