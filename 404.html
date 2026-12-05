@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>404 · lucas coffin</title>
+<script>
+  // GitHub Pages отдаёт эту страницу по любому неверному адресу, поэтому пути считаются от корня сайта
+  (function () {
+    var base = /github\.io$/.test(location.hostname) ? "/" + location.pathname.split("/")[1] + "/" : "/";
+    var b = document.createElement("base"); b.href = base; document.head.appendChild(b);
+    try {
+      if (localStorage.getItem("palette") === "crimson") document.documentElement.dataset.palette = "crimson";
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&display=swap">
+<style>
+:root { --bg: #13111d; --fg: #ece9f5; --muted: #a6a2bd; --acc: #f2a7c3; --ab1: rgba(242,167,195,.8); --ab2: rgba(159,227,208,.5); --mono: "IBM Plex Mono", Consolas, monospace; color-scheme: dark; }
+html[data-palette="crimson"] { --bg: #0a0405; --fg: #e9e2de; --muted: #9a8a85; --acc: #e8324d; --ab1: rgba(232,50,77,.85); --ab2: rgba(80,220,255,.45); }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--mono); overflow: hidden; }
+#eye { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+.crt { position: fixed; inset: 0; pointer-events: none; z-index: 2;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px), radial-gradient(130% 100% at 50% 50%, transparent 55%, rgba(0,0,0,.75) 100%); }
+main { position: fixed; left: 0; right: 0; bottom: max(8vh, env(safe-area-inset-bottom, 0px)); z-index: 1; text-align: center; padding: 0 1.5rem; }
+h1 { font: 700 clamp(4rem, 18vw, 11rem)/.9 var(--mono); margin: 0; letter-spacing: -.03em;
+  text-shadow: -3px 0 var(--ab1), 3px 0 var(--ab2), 0 2px 30px #000; }
+p { margin: .8rem 0 1.4rem; color: var(--muted); text-shadow: 0 1px 10px #000; }
+a { display: inline-block; color: var(--bg); background: var(--acc); text-decoration: none; font-weight: 600; padding: .6rem 1.2rem; min-height: 44px; box-sizing: border-box; }
+a:hover { filter: brightness(1.1); }
+a:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+</style>
+</head>
+<body>
+<canvas id="eye" aria-hidden="true"></canvas>
+<div class="crt" aria-hidden="true"></div>
+<main>
+  <h1 id="code">404</h1>
+  <p id="msg">тут ничего нет. глаз тоже ищет.</p>
+  <a href="./" id="home">на главную</a>
+</main>
+<script src="eye.js"></script>
+<script>
+(function () {
+  var L = { ru: ["тут ничего нет. глаз тоже ищет.", "на главную"],
+            en: ["nothing here. the eye is looking too.", "back home"],
+            old: ["здѣсь ничего нѣтъ. око тоже ищетъ.", "на главную страницу"] };
+  var lang = "ru"; try { lang = localStorage.getItem("lang") || "ru"; } catch (e) {}
+  var t = L[lang] || L.ru;
+  document.getElementById("msg").textContent = t[0];
+  document.getElementById("home").textContent = t[1];
+  document.documentElement.lang = lang === "en" ? "en" : "ru";
+
+  if (!window.AsciiEye) return;
+  var eye = AsciiEye(document.getElementById("eye"), { cell: 9, fps: 30, palette: document.documentElement.dataset.palette === "crimson" ? "crimson" : "soft" });
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) return;
+
+  // глаз растерянно оглядывается: резкие взгляды по углам, моргание, иногда помеха
+  var spots = [[.08, .1], [.92, .12], [.1, .85], [.9, .88], [.5, .05], [.5, .5], [.02, .5], [.98, .5]];
+  var mouseT = 0;
+  addEventListener("pointermove", function () { mouseT = Date.now(); });
+  function look() {
+    if (Date.now() - mouseT > 2500) {   // пока двигаешь мышью, глаз смотрит на курсор
+      var s = spots[Math.floor(Math.random() * spots.length)];
+      eye.lookAt(s[0] * innerWidth, s[1] * innerHeight);
+      if (Math.random() < .25) eye.blink();
+      if (Math.random() < .15) eye.glitch(.3);
+      if (Math.random() < .2) eye.pupil(.7 + Math.random() * .8, .8);
+    }
+    setTimeout(look, 500 + Math.random() * 900);
+  }
+  setTimeout(look, 800);
+
+  // цифры иногда разваливаются на шум
+  var code = document.getElementById("code"), NOISE = "@#%&$8XZ*+=-:;.!?/\\|<>01";
+  setInterval(function () {
+    var n = 0, id = setInterval(function () {
+      code.textContent = n++ < 6 ? "404".replace(/./g, function (c) { return Math.random() < .6 ? NOISE[Math.random() * NOISE.length | 0] : c; }) : "404";
+      if (n > 6) clearInterval(id);
+    }, 60);
+  }, 3500);
+})();
+</script>
+</body>
+</html>
