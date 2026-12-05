@@ -174,6 +174,10 @@ footer { display: none; }
 #boot.out { animation: bootout .5s cubic-bezier(.7,0,.3,1) forwards; }
 @keyframes bootout { to { clip-path: polygon(100% 0, 100% 0, 80% 100%, 80% 100%); } }
 
+.enter-name { animation: namein .7s cubic-bezier(.22,1,.36,1) both; }
+@keyframes namein { from { opacity: 0; translate: 60px 0; } }
+.enter-item { animation: itemin .55s cubic-bezier(.22,1,.36,1) both; }
+@keyframes itemin { from { opacity: 0; translate: 80px 0; } }
 .shake { animation: shake .18s steps(2) 2; }
 @keyframes shake { 50% { translate: -6px 2px; } }
 .caret::after { content: "_"; animation: caret 1s steps(1) infinite; }
@@ -209,13 +213,12 @@ dialog.spoil::backdrop { background: rgba(6, 19, 92, .8); }
   .contact { grid-template-columns: 1fr auto; } .contact .w { grid-column: 1 / -1; } .contact:nth-child(2n) { margin-left: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .rays, .shake, .caret::after, .view.enter::before, .view.enter::after, .view.enter .wrap, #boot-lines div { animation: none; }
+  .rays, .enter-name, .enter-item, .shake, .caret::after, .view.enter::before, .view.enter::after, .view.enter .wrap, #boot-lines div { animation: none; }
   .menu a, .card, .shard, #eye { transition: none; }
 }
 </style>
 </head>
 <body class="home">
-<div id="boot" aria-hidden="true"><div id="boot-lines"></div><span class="skip">нажми, чтобы пропустить</span></div>
 <div class="rays" aria-hidden="true"></div>
 <div class="dots" aria-hidden="true"></div>
 <div class="shard" aria-hidden="true"></div>
@@ -359,37 +362,13 @@ dialog.spoil::backdrop { background: rgba(6, 19, 92, .8); }
     el._type = setTimeout(tick, 200);
   }
 
-  // загрузочный экран: один раз за сессию
-  const boot = document.getElementById("boot");
-  const lines = document.getElementById("boot-lines");
-  let booted = false;
-  function finishBoot() {
-    if (booted) return; booted = true;
-    boot.classList.add("out");
-    setTimeout(() => boot.remove(), 520);
-    if (eye) eye.wake();
-    const h = document.getElementById("hero-name");
-    setTimeout(() => { scramble(h, 1100); h.classList.add("shake"); setTimeout(() => h.classList.remove("shake"), 400); }, 300);
-    setTimeout(() => typeIn(document.getElementById("tagline"), 28), 900);
-    try { sessionStorage.setItem("booted", "1"); } catch (e) {}
-  }
-  let seen = false; try { seen = sessionStorage.getItem("booted") === "1"; } catch (e) {}
-  if (reduce || seen) { boot.remove(); booted = true; if (eye) eye.wake(); }
-  else {
-    const L = [
-      ["привет", ""],
-      ["это lucas coffin", "red"],
-    ];
-    L.forEach(([txt, tag], i) => setTimeout(() => {
-      if (booted) return;
-      const d = document.createElement("div");
-      if (tag === "red") { d.className = "red"; d.textContent = txt; }
-      else { d.textContent = txt; if (tag) { const s = document.createElement("span"); s.className = "ok"; s.textContent = tag; d.appendChild(s); } }
-      lines.appendChild(d);
-    }, 200 + i * 650));
-    setTimeout(finishBoot, 200 + L.length * 650 + 500);
-    boot.addEventListener("click", finishBoot);
-    addEventListener("keydown", finishBoot, { once: true });
+  // без заставки: глаз просыпается, имя и меню въезжают сразу
+  let booted = true;
+  if (eye) eye.wake();
+  if (!reduce) {
+    const hn = document.getElementById("hero-name");
+    hn.classList.add("enter-name");
+    document.querySelectorAll(".menu a").forEach((a, k) => { a.style.animationDelay = (.25 + k * .05) + "s"; a.classList.add("enter-item"); });
   }
 
   // глаз отзывается: на ссылки и кнопки зрачок расширяется, клик по пустому месту заставляет моргнуть
