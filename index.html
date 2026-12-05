@@ -127,6 +127,14 @@ dialog.spoil[open] { animation: scanin .35s steps(7) both; }
 .sp-bar { display: flex; align-items: center; gap: .8rem; margin-top: .8rem; }
 .sp-bar button { min-width: 44px; }
 .sp-track { flex: 1; height: 6px; background: var(--line); cursor: pointer; }
+/* карточка Cyberpunk: бегущая строка по краю, внутри отступ под неё */
+.card.spoiler { padding: 1.7rem 1.75rem 1.6rem; border-color: var(--acc); }
+.card.spoiler .vp { margin: 0 0 .5rem; border: 1px solid var(--line); }
+.card.spoiler .mq { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+.card.spoiler .mq text { font: 700 11px var(--mono); fill: var(--acc); letter-spacing: .08em; text-transform: uppercase; }
+.card.spoiler .mq path { fill: none; }
+.cp-hint { font-family: var(--mono); font-size: .9rem; color: var(--acc) !important; }
+.cp-hint::before { content: "▶ "; }
 .sp-note { margin: .6rem 0 0; font: 400 .8rem/1.4 var(--mono); color: var(--muted); text-align: center; }
 .sp-track i { display: block; height: 100%; width: 0; background: var(--acc); }
 
@@ -270,9 +278,10 @@ footer .wrap { padding-block: 1.1rem; color: var(--muted); font-size: .9rem; }
       <h2 data-t="nav_games">игры</h2>
       <p class="games-note" data-t="games_p">Одни из моих любимых игр.</p>
       <div class="grid2" style="margin-top:0">
-        <article class="card">
+        <article class="card spoiler" id="cp-card">
           <div class="vp"><canvas class="ps1" data-model="cp" aria-label="Коробка Cyberpunk 2077 в стиле PS1"></canvas></div>
           <h3><button type="button" class="cardlink" id="cp-open">Cyberpunk 2077</button></h3>
+          <p class="cp-hint" data-t="cp_hint">кликни, там кое-что есть</p>
         </article>
         <article class="card">
           <div class="vp"><canvas class="ps1" data-model="wi" aria-label="Коробка Ведьмак 3 в стиле PS1"></canvas></div>
@@ -422,7 +431,7 @@ footer .wrap { padding-block: 1.1rem; color: var(--muted); font-size: .9rem; }
       wi_t: "Ведьмак 3",
       games_p: "Одни из моих любимых игр.",
       copy: "копировать", copied: "скопировано", selected: "выделено",
-      spoil_q: "ТОЧНО ЛИ ВЫ ХОТИТЕ?", spoil_run: "спойлеры к Cyberpunk", spoil_yes: "да, смотреть", spoil_no: "нет", spoil_missing: "видео не нашлось: положи файл в video/cyberpunk.mp4", spoil_note: "Видео не моё. Все права на него принадлежат правообладателям Cyberpunk, тут оно только в виде ASCII.",
+      cp_hint: "кликни, там кое-что есть", spoil_q: "ТОЧНО ЛИ ВЫ ХОТИТЕ?", spoil_run: "спойлеры к Cyberpunk", spoil_yes: "да, смотреть", spoil_no: "нет", spoil_missing: "видео не нашлось: положи файл в video/cyberpunk.mp4", spoil_note: "Видео не моё. Все права на него принадлежат правообладателям Cyberpunk, тут оно только в виде ASCII.",
     },
     en: {
       nav_projects: "projects", nav_about: "about", nav_games: "games", nav_contacts: "contacts",
@@ -438,7 +447,7 @@ footer .wrap { padding-block: 1.1rem; color: var(--muted); font-size: .9rem; }
       wi_t: "The Witcher 3",
       games_p: "Some of my favorite games.",
       copy: "copy", copied: "copied", selected: "selected",
-      spoil_q: "ARE YOU SURE?", spoil_run: "Cyberpunk spoilers", spoil_yes: "yes, play", spoil_no: "no", spoil_missing: "no video: put the file at video/cyberpunk.mp4", spoil_note: "Not my video. All rights belong to the Cyberpunk rights holders; shown here only as ASCII.",
+      cp_hint: "click, there's something inside", spoil_q: "ARE YOU SURE?", spoil_run: "Cyberpunk spoilers", spoil_yes: "yes, play", spoil_no: "no", spoil_missing: "no video: put the file at video/cyberpunk.mp4", spoil_note: "Not my video. All rights belong to the Cyberpunk rights holders; shown here only as ASCII.",
     },
     old: {
       nav_projects: "затѣи", nav_about: "обо мнѣ", nav_games: "забавы", nav_contacts: "какъ сыскать",
@@ -454,7 +463,7 @@ footer .wrap { padding-block: 1.1rem; color: var(--muted); font-size: .9rem; }
       wi_t: "Ведьмакъ 3",
       games_p: "Однѣ изъ моихъ любимыхъ забавъ.",
       copy: "списать", copied: "списано", selected: "выдѣлено",
-      spoil_q: "ТОЧНО ЛИ ВЫ ЖЕЛАЕТЕ?", spoil_run: "разглашеніе сюжета Cyberpunk", spoil_yes: "да, извольте", spoil_no: "нѣтъ", spoil_missing: "синема не сыскана: положите файлъ въ video/cyberpunk.mp4", spoil_note: "Синема не моя. Всѣ права принадлежатъ владѣльцамъ Cyberpunk, здѣсь она лишь въ видѣ знаковъ.",
+      cp_hint: "нажмите, тамъ кое-что есть", spoil_q: "ТОЧНО ЛИ ВЫ ЖЕЛАЕТЕ?", spoil_run: "разглашеніе сюжета Cyberpunk", spoil_yes: "да, извольте", spoil_no: "нѣтъ", spoil_missing: "синема не сыскана: положите файлъ въ video/cyberpunk.mp4", spoil_note: "Синема не моя. Всѣ права принадлежатъ владѣльцамъ Cyberpunk, здѣсь она лишь въ видѣ знаковъ.",
     },
   };
   let lang = "ru";
@@ -472,6 +481,7 @@ footer .wrap { padding-block: 1.1rem; color: var(--muted); font-size: .9rem; }
     document.documentElement.lang = l === "en" ? "en" : "ru";
     document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
     try { localStorage.setItem("lang", l); } catch (e) {}
+    document.dispatchEvent(new Event("langchange"));
   }
   document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
   setLang(lang);
@@ -480,6 +490,7 @@ footer .wrap { padding-block: 1.1rem; color: var(--muted); font-size: .9rem; }
   if (window.SpoilerVideo) {
     const sv = SpoilerVideo({ src: "video/cyberpunk.mp4" });
     document.getElementById("cp-open").addEventListener("click", () => sv.open());
+    if (window.SpoilerMarquee) SpoilerMarquee(document.getElementById("cp-card"), () => siteText("spoil_run")).start();
   }
 
   // смена цветов: нежная ↔ красная

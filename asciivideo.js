@@ -17,6 +17,7 @@
     let len = 0, unit = 0, raf = 0, off = 0, last = 0;
     function layout() {
       const w = box.clientWidth, h = box.clientHeight, m = 11;
+      if (!w || !h) { len = 0; return; }
       svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
       path.setAttribute("d", `M ${m} ${m} H ${w - m} V ${h - m} H ${m} Z`);
       len = path.getTotalLength();
@@ -27,16 +28,21 @@
     }
     function step(now) {
       raf = requestAnimationFrame(step);
+      if (!box.offsetParent && !box.open) { last = 0; return; }   // карточка скрыта
+      if (!len && box.clientWidth) layout();
       const dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now;
       off = (off + dt * 70) % unit;
       tp.setAttribute("startOffset", String(off - unit));
     }
+    document.addEventListener("langchange", () => { if (box.clientWidth) layout(); });
     return {
       start() { layout(); last = 0; if (!reduce) raf = requestAnimationFrame(step); },
       stop() { cancelAnimationFrame(raf); },
       layout,
     };
   }
+
+  window.SpoilerMarquee = marquee;
 
   // ---------- ASCII-плеер ----------
   function player(screen, video, opts) {
