@@ -1,453 +1,307 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Зал славы Лукаса</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<title>Lucas Coffin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800;900&family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap">
 <style>
-/* Layout: камера принтера. Герой печатается слоями, ниже 4 слота IFS = 4 подвига, дальше отзывы от железа. Единый тёмный мир. */
+/* Личная страница. Фон: ASCII-глаз. Разделы по хешу. Модели PS1 в проектах и играх. */
 :root {
-  --chamber: #16171a;
-  --chamber-2: #1f2125;
-  --line: #34363c;
-  --fg: #ecebe6;
-  --muted: #9a9890;
-  --pei: #d9a441;        /* текстурный PEI-стол */
-  --pei-deep: #8a6420;
-  --f-red: #e0553f;
-  --f-blue: #4f8de0;
-  --f-white: #e8e6df;
-  --f-yellow: #f2c94c;
-  --display: "Unbounded", "Arial Black", system-ui, sans-serif;
-  --body: "Manrope", "Segoe UI", system-ui, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --bg: #0a0405;
+  --panel: #120809;
+  --line: #2e1519;
+  --fg: #e9e2de;
+  --muted: #9a8a85;
+  --acc: #e8324d;
+  --head: "IBM Plex Mono", Consolas, monospace;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", Consolas, monospace;
   color-scheme: dark;
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; min-width: 0; }
 body {
-  background: var(--chamber);
-  color: var(--fg);
-  font-family: var(--body);
-  font-size: 1rem;
-  line-height: 1.6;
+  margin: 0; min-height: 100vh;
+  background: var(--bg); color: var(--fg);
+  font: 16px/1.6 var(--body);
+  overflow-x: clip;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
+a { color: inherit; }
+[hidden] { display: none !important; }
+
+#eye { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 0; display: block; pointer-events: none; transition: opacity .4s ease; }
+body:not(.home) #eye { opacity: .25; }
+
 .wrap {
-  max-width: 1080px;
-  margin: 0 auto;
+  position: relative; z-index: 1;
+  max-width: 1100px; margin: 0 auto;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
-.eyebrow {
-  font-family: var(--mono);
-  font-size: .75rem;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--pei);
-}
-h2 {
-  font-family: var(--display);
-  font-weight: 800;
-  font-size: clamp(1.6rem, 4vw, 2.4rem);
-  line-height: 1.15;
-  margin: .4rem 0 0;
-  text-wrap: balance;
-}
 
-/* ---------- HERO ---------- */
-.hero {
-  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
-  padding-top: calc(env(safe-area-inset-top, 0px) + 3.5rem);
-  padding-bottom: 3rem;
-  background:
-    radial-gradient(120% 70% at 50% 0%, #26282d 0%, var(--chamber) 70%);
-  border-bottom: 1px solid var(--line);
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: .5rem 1rem; padding-block: .6rem; flex-wrap: wrap; }
+.brand { font: 700 1.25rem var(--head); text-decoration: none; }
+.nav { display: flex; flex-wrap: wrap; }
+.nav a {
+  font: 500 1.05rem var(--head); text-decoration: none; color: var(--muted);
+  padding: .5rem .8rem; min-height: 44px; display: inline-flex; align-items: center;
 }
-.hero .wrap { display: grid; gap: 1.6rem; }
-.printname {
-  position: relative;
-  font-family: var(--display);
-  font-weight: 900;
-  font-size: clamp(3.6rem, 17vw, 11rem);
-  line-height: .9;
-  letter-spacing: -.02em;
-  margin: 0;
-}
-.printname .ghost {
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--line);
-}
-.printname .solid {
-  position: absolute; inset: 0;
-  color: var(--pei);
-  background: repeating-linear-gradient(0deg, var(--pei) 0 5px, var(--pei-deep) 5px 6px);
-  -webkit-background-clip: text; background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: printUp 3.2s steps(28) .3s both;
-}
-.nozzle {
-  position: absolute; left: -2%; right: -2%; height: 2px;
-  background: linear-gradient(90deg, transparent, var(--f-red) 20%, #fff 50%, var(--f-red) 80%, transparent);
-  box-shadow: 0 0 14px var(--f-red);
-  animation: nozzle 3.2s steps(28) .3s both;
-}
-@keyframes printUp { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes nozzle { from { bottom: 0; opacity: 1; } 96% { opacity: 1; } to { bottom: 100%; opacity: 0; } }
+.nav a:hover { color: var(--fg); }
+.nav a[aria-current="page"] { color: var(--fg); text-decoration: underline; text-decoration-color: var(--acc); text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.nav a:focus-visible, .brand:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
 
-.lede {
-  font-size: clamp(1.1rem, 2.4vw, 1.35rem);
-  max-width: 38ch;
-  color: var(--fg);
-  margin: 0;
-  text-wrap: balance;
+.lang { display: flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.lang button {
+  font: 500 1rem var(--head); color: var(--muted); background: none; border: 0;
+  min-width: 44px; min-height: 40px; padding: 0 .6rem; cursor: pointer;
 }
-.status {
-  display: flex; flex-wrap: wrap; gap: .5rem 1.4rem;
-  padding: .9rem 1.1rem;
-  background: var(--chamber-2);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  font-family: var(--mono);
-  font-size: .82rem;
-  color: var(--muted);
-}
-.status b { color: var(--fg); font-weight: 600; }
-.status .ok { color: var(--f-yellow); }
-.bar {
-  flex-basis: 100%;
-  height: 6px; border-radius: 3px; background: var(--line); overflow: hidden;
-}
-.bar i {
-  display: block; height: 100%; width: 100%;
-  background: linear-gradient(90deg, var(--f-red), var(--f-yellow), var(--f-white), var(--f-blue));
-  transform-origin: left;
-  animation: fill 3.2s steps(28) .3s both;
-}
-@keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.lang button + button { border-left: 1px solid var(--line); }
+.lang button:hover { color: var(--fg); }
+.lang button[aria-pressed="true"] { color: var(--bg); background: var(--fg); }
+.lang button:focus-visible { outline: 2px solid var(--acc); outline-offset: -2px; }
+.lang #l-old { font-family: "IBM Plex Serif", Georgia, "Times New Roman", serif; }
 
-/* ---------- SLOTS ---------- */
-section { padding-block: 4rem; }
-.slots {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1rem;
-  margin-top: 2rem;
-}
-.slot {
-  display: grid; grid-template-rows: auto auto 1fr auto; gap: .7rem;
-  padding: 1.3rem 1.2rem 1.2rem;
-  background: var(--chamber-2);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  min-width: 0;
-}
-.slot-head { display: flex; align-items: center; gap: .7rem; }
-.spool {
-  width: 34px; height: 34px; border-radius: 50%; flex: none;
-  background: radial-gradient(circle, var(--chamber-2) 0 26%, var(--c) 27% 100%);
-  box-shadow: inset 0 0 0 3px rgba(0,0,0,.25);
-}
-.slot-head .mono { font-size: .72rem; color: var(--muted); letter-spacing: .08em; }
-.slot h3 {
-  font-family: var(--display); font-weight: 800; font-size: 1.15rem; line-height: 1.25;
-  margin: 0; text-wrap: balance;
-}
-.slot p { margin: 0; color: var(--muted); font-size: .95rem; }
-.slot p strong { color: var(--fg); font-weight: 600; }
-.ext-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 1rem;
-  margin-top: 1rem;
-}
-.slot.stl {
-  border-color: #2a6e5e;
-  background: linear-gradient(120deg, #17282a, var(--chamber-2) 60%);
-}
-.slot.external {
-  grid-template-rows: auto auto 1fr auto;
-  border-color: #5a3f86;
-  background: linear-gradient(120deg, #241d30, var(--chamber-2) 60%);
-}
-.slot.external p { max-width: 70ch; }
-.slot.base {
-  margin-top: 1rem;
-  border-style: dashed;
-  border-color: #4a4e56;
-  background: repeating-linear-gradient(135deg, var(--chamber-2) 0 14px, #1c1e22 14px 28px);
-}
-.spec {
-  font-family: var(--mono); font-size: .75rem; color: var(--fg);
-  border-top: 1px dashed var(--line); padding-top: .7rem;
-  font-variant-numeric: tabular-nums;
-}
+main { position: relative; z-index: 1; }
+.view { padding-block: 40px 64px; }
+h2 { font: 700 clamp(2rem, 5vw, 3rem)/1.05 var(--head); margin: 0 0 1.5rem; }
 
-/* ---------- NUMBERS ---------- */
-.numbers {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 0; margin-top: 2rem;
-  border-top: 1px solid var(--line);
-}
-.num { padding: 1.2rem 1rem 1.2rem 0; border-bottom: 1px solid var(--line); }
-.num b {
-  display: block; font-family: var(--display); font-weight: 800;
-  font-size: clamp(1.8rem, 4vw, 2.4rem); color: var(--pei); line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-.num span { color: var(--muted); font-size: .9rem; }
+.home-hero { min-height: calc(100vh - 130px); display: grid; align-content: end; padding-bottom: 1rem; }
+.home-hero h1 { font: 700 clamp(3rem, 12vw, 8rem)/.95 var(--head); margin: 0; text-shadow: 0 2px 20px #000; }
+.home-hero p { margin: .6rem 0 0; color: var(--muted); font-size: 1.05rem; text-shadow: 0 1px 10px #000; }
 
-/* ---------- REVIEWS ---------- */
-.reviews {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 2rem 2.5rem; margin-top: 2rem;
-}
-blockquote { margin: 0; display: grid; gap: .5rem; }
-blockquote p {
-  margin: 0; font-size: 1.12rem; line-height: 1.45; text-wrap: pretty;
-}
-blockquote cite {
-  font-style: normal; font-family: var(--mono); font-size: .78rem; color: var(--muted);
-}
-blockquote cite::before { content: "— "; color: var(--pei); }
+.grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 1rem; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 1rem; margin-top: 1rem; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 1rem 1.1rem 1.15rem; display: grid; align-content: start; gap: .45rem; }
+.card h3 { font: 600 1.35rem/1.2 var(--head); margin: 0; }
+.card p { margin: 0; color: var(--muted); }
 
-/* ---------- PRAISE MACHINE ---------- */
-.machine {
-  margin-top: 1.5rem;
-  display: grid; gap: 1rem;
-  padding: 1.6rem;
-  border: 1px solid var(--pei-deep);
-  border-radius: 16px;
-  background: linear-gradient(180deg, #221f17, var(--chamber-2));
-}
-#praise {
-  font-family: var(--display); font-weight: 500;
-  font-size: clamp(1.15rem, 2.8vw, 1.6rem); line-height: 1.35;
-  margin: 0; min-height: 3.2em; text-wrap: balance;
-}
-.machine-row { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.2rem; }
-button {
-  font: 700 1rem var(--body);
-  color: var(--chamber); background: var(--pei);
-  border: 0; border-radius: 999px; padding: .8rem 1.4rem; cursor: pointer;
-  transition: transform .15s ease, background .15s ease;
-}
-button:hover { background: var(--f-yellow); transform: translateY(-1px); }
-button:active { transform: translateY(1px); }
-button:focus-visible { outline: 2px solid var(--f-white); outline-offset: 3px; }
-#count { font-family: var(--mono); font-size: .8rem; color: var(--muted); }
+.vp { margin: -1rem -1.1rem .5rem; background: #070304; border-bottom: 1px solid var(--line); }
+.vp canvas { display: block; width: 100%; max-width: 100%; aspect-ratio: 4 / 3; height: auto; image-rendering: pixelated; }
+.nogl { display: grid; place-items: center; aspect-ratio: 4 / 3; color: var(--muted); font-size: .9rem; padding: 1rem; text-align: center; }
 
-footer {
-  border-top: 1px solid var(--line);
-  padding-block: 2rem 2.5rem;
-  color: var(--muted); font-family: var(--mono); font-size: .78rem;
-}
-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem; }
+.about p { font-size: 1.1rem; margin: 0; }
+.games-note { font-size: 1.1rem; margin: -.8rem 0 1.4rem; color: var(--muted); }
 
-@media (prefers-reduced-motion: reduce) {
-  .printname .solid, .nozzle, .bar i { animation: none; }
-  .nozzle { display: none; }
-  button { transition: none; }
-}
+.contacts { display: grid; gap: .5rem; max-width: 640px; }
+.contact { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) auto; align-items: center; gap: .4rem 1rem; padding: .85rem 1rem; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; }
+.contact .w { color: var(--muted); }
+.contact a { font-family: var(--mono); overflow-wrap: anywhere; }
+.contact a:hover { color: var(--acc); }
+.contact a:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.copy { font: 500 .9rem var(--body); color: var(--fg); background: none; border: 1px solid var(--line); border-radius: 4px; padding: .45rem .8rem; min-height: 40px; cursor: pointer; }
+.copy:hover { border-color: var(--acc); }
+.copy:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+@media (max-width: 520px) { .contact { grid-template-columns: minmax(0, 1fr) auto; } .contact .w { grid-column: 1 / -1; } }
+
+footer { position: relative; z-index: 1; border-top: 1px solid var(--line); background: var(--bg); }
+footer .wrap { padding-block: 1.1rem; color: var(--muted); font-size: .9rem; }
+
+@media (prefers-reduced-motion: reduce) { #eye { transition: none; } }
 </style>
-<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
-<body>
+<body class="home">
+<canvas id="eye" aria-hidden="true"></canvas>
 
-<header class="hero">
+<header class="top">
   <div class="wrap">
-    <div class="eyebrow">Печать завершена · AD5X · 192.168.1.4</div>
-    <h1 class="printname" aria-label="Лукас">
-      <span class="ghost" aria-hidden="true">ЛУКАС</span>
-      <span class="solid" aria-hidden="true">ЛУКАС</span>
-      <span class="nozzle" aria-hidden="true"></span>
-    </h1>
-    <p class="lede">Человек, у которого принтер слушается Telegram, лампа живёт в path tracing, Алиса думает мозгом Gemini, а в доме говорит ГЛаДОС.</p>
-    <div class="status" role="status">
-      <span>Файл: <b>величие.3mf</b></span>
-      <span>Слой: <b>∞ / ∞</b></span>
-      <span>Сопло: <b>220 °C</b></span>
-      <span>Стол: <b>PEI, 60 °C</b></span>
-      <span>Осталось: <b>0 мин</b></span>
-      <span class="ok">● Сомнений не обнаружено</span>
-      <div class="bar"><i></i></div>
+    <a class="brand" href="#home">lucas coffin</a>
+    <nav class="nav" aria-label="Разделы">
+      <a href="#projects" data-v="projects" data-t="nav_projects">проекты</a>
+      <a href="#about" data-v="about" data-t="nav_about">обо мне</a>
+      <a href="#games" data-v="games" data-t="nav_games">игры</a>
+      <a href="#contacts" data-v="contacts" data-t="nav_contacts">контакты</a>
+    </nav>
+    <div class="lang" role="group" aria-label="Язык">
+      <button type="button" id="l-ru" data-lang="ru">ру</button>
+      <button type="button" id="l-en" data-lang="en">en</button>
+      <button type="button" id="l-old" data-lang="old" title="дореформенная орѳографія">ѣ</button>
     </div>
   </div>
 </header>
 
 <main>
-  <section>
-    <div class="wrap">
-      <div class="eyebrow">Система IFS · 4 слота</div>
-      <h2>Четыре катушки и одна внешняя. Подвигов больше, чем слотов</h2>
-      <div class="slots">
+  <section class="view" id="v-home">
+    <div class="wrap home-hero">
+      <h1>lucas coffin</h1>
+      <p data-t="tagline">прошиваю железки и ковыряю умный дом</p>
+    </div>
+  </section>
 
-        <article class="slot">
-          <div class="slot-head"><span class="spool" style="--c: var(--f-red)"></span><span class="mono">СЛОТ 1 · PLA КРАСНЫЙ</span></div>
+  <section class="view" id="v-projects" hidden>
+    <div class="wrap">
+      <h2 data-t="nav_projects">проекты</h2>
+      <div class="grid3">
+        <article class="card">
+          <div class="vp"><canvas class="ps1" data-model="gw" aria-label="Game &amp; Watch с дашбордом умного дома"></canvas></div>
+          <h3 data-t="gw_t">Game &amp; Watch → дашборд</h3>
+          <p data-t="gw_p">Прошил Game &amp; Watch (Zelda) и подключил через NodeMCU v3. Теперь вместо игр на нём показания умного дома.</p>
+        </article>
+        <article class="card">
+          <div class="vp"><canvas class="ps1" data-model="tg" aria-label="Значок Telegram"></canvas></div>
+          <h3 data-t="tg_t">Бот для принтера</h3>
+          <p data-t="tg_p">Бот в Telegram для моего AD5X. Показывает, что с печатью, присылает фото, ставит на паузу и запускает файлы. Работает по локалке, без облака.</p>
+        </article>
+        <article class="card">
+          <div class="vp"><canvas class="ps1" data-model="alice" aria-label="Яндекс Станция Лайт"></canvas></div>
+          <h3 data-t="al_t">Алиса на Gemini</h3>
+          <p data-t="al_p">Прошил Станцию Лайт и подключил её к Gemini через свой прокси.</p>
+        </article>
+      </div>
+      <div class="grid2">
+        <article class="card">
           <h3>Device 3D Card</h3>
-          <p>Карточка для Home Assistant, где лампа Xiaomi стоит в <strong>фотостудии</strong>: каменный стол, штукатурка, мягкий свет. Кадры просчитаны GPU path tracing, а любой цвет собирается точной пересветкой на лету. Нажал в сцене, и загорелась настоящая лампа.</p>
-          <div class="spec">±60° · шаг 3° · 2 HDR-слоя · f/2.8</div>
+          <p data-t="d3_p">Карточка для Home Assistant с лампой в 3D. Нажимаешь на лампу на экране, и включается настоящая.</p>
         </article>
-
-        <article class="slot">
-          <div class="slot-head"><span class="spool" style="--c: var(--f-blue)"></span><span class="mono">СЛОТ 2 · PETG СИНИЙ</span></div>
-          <h3>AD5X Telegram Bot</h3>
-          <p>Принтер без облака, по локальной сети. Статус, фото, пауза, запуск файлов. Кидаешь боту <strong>.3mf</strong>, а он показывает превью, вес и время и сам подбирает слоты IFS по цвету. Ещё и через свой прокси на Xray.</p>
-          <div class="spec">/status · /photo · /files · до 20 МБ</div>
+        <article class="card">
+          <h3 data-t="gl_t">Голос ГЛаДОС</h3>
+          <p data-t="gl_p">Сделал голос ГЛаДОС на Piper TTS. Работает локально.</p>
         </article>
-
-        <article class="slot">
-          <div class="slot-head"><span class="spool" style="--c: var(--f-white)"></span><span class="mono">СЛОТ 3 · PLA БЕЛЫЙ</span></div>
-          <h3>«Чужой ключ»</h3>
-          <p>Анимационный сериал для TikTok, в нём уже три части. Сначала разобрал <strong>30 роликов</strong> чужого канала до последнего звука. Потом собрал свой конвейер: озвучка, музыка и эффекты синтезируются с нуля, кадры рендерятся из HTML.</p>
-          <div class="spec">1080×1920 · 30 fps · −14 LUFS</div>
-        </article>
-
-        <article class="slot">
-          <div class="slot-head"><span class="spool" style="--c: var(--f-yellow)"></span><span class="mono">СЛОТ 4 · PLA ЖЁЛТЫЙ</span></div>
-          <h3>Прошитая Алиса</h3>
-          <p>Колонка с Алисой больше не играет по чужим правилам. Лукас её <strong>прошил</strong> и пересадил на другой мозг: теперь она думает через <strong>API Gemini</strong>. Запросы идут через его личный прокси на собственном VPS.</p>
-          <div class="spec">голос: Алиса · мозг: Gemini · маршрут: свой прокси</div>
-        </article>
-
-      </div>
-
-      <div class="ext-row">
-      <article class="slot external">
-        <div class="slot-head"><span class="spool" style="--c: #a46bf0"></span><span class="mono">ВНЕШНЯЯ КАТУШКА · SILK ФИОЛЕТОВЫЙ</span></div>
-        <h3>Свой голос ГЛаДОС на Piper TTS</h3>
-        <p>Лукас не стал брать готовую озвучку. Он собрал <strong>свою голосовую модель</strong> на Piper TTS, и теперь в доме говорит холодный, вежливый и слегка угрожающий искусственный интеллект. Синтез идёт локально и не нуждается в облаке.</p>
-        <div class="spec">движок: Piper · голос: ГЛаДОС · сарказм: встроен · торт: обещан</div>
-      </article>
       </div>
     </div>
   </section>
 
-  <section style="padding-top:0">
+  <section class="view" id="v-about" hidden>
+    <div class="wrap about">
+      <h2 data-t="nav_about">обо мне</h2>
+      <p data-t="about_p">Я не придумал, что тут писать.</p>
+    </div>
+  </section>
+
+  <section class="view" id="v-games" hidden>
     <div class="wrap">
-      <div class="eyebrow">Телеметрия</div>
-      <h2>Цифры, которые не врут</h2>
-      <div class="numbers">
-        <div class="num"><b>5</b><span>подвигов и счёт идёт</span></div>
-        <div class="num"><b>30</b><span>видео разобрано покадрово</span></div>
-        <div class="num"><b>3</b><span>части сериала</span></div>
-        <div class="num"><b>82</b><span>HDR-кадра у одной лампы</span></div>
-        <div class="num"><b>1</b><span>свой VPN на 3x-ui</span></div>
-        <div class="num"><b>0</b><span>облаков, нужных принтеру</span></div>
+      <h2 data-t="nav_games">игры</h2>
+      <p class="games-note" data-t="games_p">Одни из моих любимых игр.</p>
+      <div class="grid2" style="margin-top:0">
+        <article class="card">
+          <div class="vp"><canvas class="ps1" data-model="cp" aria-label="Коробка Cyberpunk 2077 в стиле PS1"></canvas></div>
+          <h3>Cyberpunk 2077</h3>
+        </article>
+        <article class="card">
+          <div class="vp"><canvas class="ps1" data-model="wi" aria-label="Коробка Ведьмак 3 в стиле PS1"></canvas></div>
+          <h3 data-t="wi_t">Ведьмак 3</h3>
+        </article>
       </div>
     </div>
   </section>
 
-  <section style="padding-top:0">
+  <section class="view" id="v-contacts" hidden>
     <div class="wrap">
-      <div class="eyebrow">Отзывы</div>
-      <h2>Что говорит техника</h2>
-      <div class="reviews">
-        <blockquote>
-          <p>«Раньше со мной общались через экран. Теперь я пишу в Telegram, что у меня кончился филамент. Я чувствую себя услышанным».</p>
-          <cite>FlashForge AD5X, прошивка v3.1.6</cite>
-        </blockquote>
-        <blockquote>
-          <p>«Меня осветили по законам физики. Мягкие тени, переотражения, пылинки в луче. Я просто прикроватная лампа, а выгляжу как реклама».</p>
-          <cite>Xiaomi Mi Bedside Lamp 2</cite>
-        </blockquote>
-        <blockquote>
-          <p>«Я ответил, что текущая операция недопустима. Он всё равно закрепил IP».</p>
-          <cite>Роутер ZTE от МТС</cite>
-        </blockquote>
-        <blockquote>
-          <p>«Раньше я отвечала „Я пока этого не умею“. Теперь у меня в голове Gemini, а дорогу к нему знает только Лукас».</p>
-          <cite>Алиса, после прошивки</cite>
-        </blockquote>
-        <blockquote>
-          <p>«Я проанализировала создателя. Результат: выдающийся. Это не комплимент, это данные. Я не делаю комплиментов».</p>
-          <cite>ГЛаДОС, Piper TTS</cite>
-        </blockquote>
-        <blockquote>
-          <p>«Он гоняет меня через свой VPS и разговаривает со мной голосом Алисы. Меня ещё никто так не маскировал».</p>
-          <cite>Gemini, через NOEMA</cite>
-        </blockquote>
-        <blockquote>
-          <p>«Я распознал каждое слово в тридцати роликах. Он даже не вздохнул».</p>
-          <cite>Whisper large-v3</cite>
-        </blockquote>
-      </div>
-    </div>
-  </section>
-
-  <section style="padding-top:0">
-    <div class="wrap">
-      <div class="eyebrow">Генератор похвалы</div>
-      <h2>Мало? Печатаем ещё</h2>
-      <div class="machine">
-        <p id="praise" aria-live="polite">Лукас настраивает DHCP так, что роутеру потом стыдно.</p>
-        <div class="machine-row">
-          <button id="more" type="button">Похвалить ещё</button>
-          <span id="count">Напечатано похвал: 1</span>
-        </div>
+      <h2 data-t="nav_contacts">контакты</h2>
+      <div class="contacts">
+        <div class="contact"><span class="w">Telegram</span><a href="https://t.me/bokutosan2020" target="_blank" rel="noopener">@bokutosan2020</a><button class="copy" type="button" id="c-tg" data-copy="@bokutosan2020"  data-t="copy">копировать</button></div>
+        <div class="contact"><span class="w">TikTok</span><a href="https://www.tiktok.com/@lucas.coffin" target="_blank" rel="noopener">@lucas.coffin</a><button class="copy" type="button" id="c-tt" data-copy="https://www.tiktok.com/@lucas.coffin"  data-t="copy">копировать</button></div>
+        <div class="contact"><span class="w">Steam</span><a href="https://steamcommunity.com/id/LucasCoffin/" target="_blank" rel="noopener">LucasCoffin</a><button class="copy" type="button" id="c-st" data-copy="https://steamcommunity.com/id/LucasCoffin/"  data-t="copy">копировать</button></div>
       </div>
     </div>
   </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <span>Заполнение 100% · поддержки не требуются</span>
-    <span>Ни один скромник не пострадал</span>
-  </div>
-</footer>
+<footer><div class="wrap">lucas coffin, 2026</div></footer>
 
+<script src="eye.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="ps1.js"></script>
 <script>
-(() => {
-  const lines = [
-    "Лукас настраивает DHCP так, что роутеру потом стыдно.",
-    "Когда Лукас печатает, первый слой ложится идеально с первого раза.",
-    "Home Assistant не автоматизирует дом Лукаса. Он просит разрешения.",
-    "Лукас нашёл IP принтера быстрее, чем принтер сам его узнал.",
-    "TikTok-алгоритм тоже смотрит «Чужой ключ» до конца.",
-    "У Лукаса даже прокси меняет IP только с его согласия.",
-    "Лукас не ищет готовые решения. Готовые решения ищут Лукаса.",
-    "Лампа Xiaomi включается от одной мысли Лукаса. Карточка просто для красоты.",
-    "Филамент у Лукаса не путается. Он знает, кто тут главный.",
-    "ГЛаДОС хвалит только одного человека. Ей это не нравится, но выбора нет.",
-    "Лукас собрал ИИ-голос, который язвит всем, кроме него.",
-    "Лукас сводит звук в −14 LUFS на слух. Измеритель просто подтверждает.",
-    "Нейросети пишут Лукасу код и надеются, что ему понравится.",
-    "MAC-адрес у Лукаса один, но его уважают оба.",
-    "Алиса, кто лучший? Алиса знает ответ. Его вшили при прошивке.",
-    "Лукас прошил Алису, и теперь она думает мозгом Gemini.",
-    "Сопло на 220 °C, а самое горячее в комнате всё равно идеи Лукаса.",
-    "Лукас поднял свой VPN, потому что его амбициям мало одного IP.",
-    "Telegram-бот Лукаса работает стабильнее многих банковских приложений.",
-    "Лукас разбирает чужой TikTok до звука, а потом делает лучше.",
-    "Лукас пишет промпты так, что нейросети переспрашивают только из вежливости.",
-    "ГЛаДОС собиралась проводить тесты на Лукасе. Теперь он тестирует её.",
-    "Лукас смотрит на Home Assistant, и Home Assistant сам добавляет нужную автоматизацию.",
-    "Все устройства в сети Лукаса знают свой IP. И своё место.",
-    "Лукас один, а проектов у него на целую студию.",
-    "Если бы у таланта была прошивка, у Лукаса стояла бы кастомная.",
-    "Лукас не ждёт будущего. Он его генерирует, слайсит и печатает.",  ];
-  const out = document.getElementById("praise");
-  const cnt = document.getElementById("count");
-  // Колода без повторов: пока все фразы не прозвучали, ни одна не повторится.
-  let deck = [], n = 1, last = 0;
-  const refill = () => {
-    deck = lines.map((_, k) => k).filter(k => k !== last);
-    for (let k = deck.length - 1; k > 0; k--) {
-      const r = Math.floor(Math.random() * (k + 1));
-      [deck[k], deck[r]] = [deck[r], deck[k]];
-    }
-  };
-  document.getElementById("more").addEventListener("click", () => {
-    if (!deck.length) refill();
-    last = deck.pop(); n++;
-    out.textContent = lines[last];
-    cnt.textContent = "Напечатано похвал: " + n;
-  });
-})();
-</script>
+{
+  if (window.AsciiEye) AsciiEye(document.getElementById("eye"), { cell: 9, fps: 30 });
 
+  const VIEWS = ["home", "projects", "about", "games", "contacts"];
+  function show() {
+    const h = location.hash.slice(1);
+    const v = VIEWS.includes(h) ? h : "home";
+    VIEWS.forEach(id => { document.getElementById("v-" + id).hidden = id !== v; });
+    document.querySelectorAll(".nav a").forEach(a => {
+      if (a.dataset.v === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    document.body.classList.toggle("home", v === "home");
+    window.scrollTo(0, 0);
+  }
+  addEventListener("hashchange", show);
+  show();
+
+  // языки: русский, английский и дореформенная орфография
+  const T = {
+    ru: {
+      nav_projects: "проекты", nav_about: "обо мне", nav_games: "игры", nav_contacts: "контакты",
+      tagline: "прошиваю железки и ковыряю умный дом",
+      gw_t: "Game & Watch → дашборд",
+      gw_p: "Прошил Game & Watch (Zelda) и подключил через NodeMCU v3. Теперь вместо игр на нём показания умного дома.",
+      tg_t: "Бот для принтера",
+      tg_p: "Бот в Telegram для моего AD5X. Показывает, что с печатью, присылает фото, ставит на паузу и запускает файлы. Работает по локалке, без облака.",
+      al_t: "Алиса на Gemini",
+      al_p: "Прошил Станцию Лайт и подключил её к Gemini через свой прокси.",
+      d3_p: "Карточка для Home Assistant с лампой в 3D. Нажимаешь на лампу на экране, и включается настоящая.",
+      gl_t: "Голос ГЛаДОС",
+      gl_p: "Сделал голос ГЛаДОС на Piper TTS. Работает локально.",
+      about_p: "Я не придумал, что тут писать.",
+      wi_t: "Ведьмак 3",
+      games_p: "Одни из моих любимых игр.",
+      copy: "копировать", copied: "скопировано", selected: "выделено",
+    },
+    en: {
+      nav_projects: "projects", nav_about: "about", nav_games: "games", nav_contacts: "contacts",
+      tagline: "I flash hardware and tinker with my smart home",
+      gw_t: "Game & Watch → dashboard",
+      gw_p: "Flashed a Game & Watch (Zelda) and hooked it up through a NodeMCU v3. Now it shows smart home stats instead of games.",
+      tg_t: "Printer bot",
+      tg_p: "A Telegram bot for my AD5X. Shows how the print is going, sends photos, pauses and starts files. Runs over the local network, no cloud.",
+      al_t: "Alice on Gemini",
+      al_p: "Flashed a Yandex Station Lite and connected it to Gemini through my own proxy.",
+      d3_p: "A Home Assistant card with a 3D lamp. Tap the lamp on screen and the real one turns on.",
+      gl_t: "GLaDOS voice",
+      gl_p: "Made a GLaDOS voice with Piper TTS. Runs locally.",
+      about_p: "I haven't figured out what to write here yet.",
+      wi_t: "The Witcher 3",
+      games_p: "Some of my favorite games.",
+      copy: "copy", copied: "copied", selected: "selected",
+    },
+    old: {
+      nav_projects: "затѣи", nav_about: "обо мнѣ", nav_games: "забавы", nav_contacts: "какъ сыскать",
+      tagline: "перепрошиваю желѣзки и ковыряю умный домъ",
+      gw_t: "Game & Watch → приборная доска",
+      gw_p: "Перепрошилъ Game & Watch (Zelda) и подключилъ черезъ NodeMCU v3. Нынѣ вмѣсто игръ на нёмъ показанія умнаго дома.",
+      tg_t: "Ботъ для печатнаго станка",
+      tg_p: "Ботъ въ Telegram для моего AD5X. Сказываетъ, какъ идётъ печать, шлётъ фотографическія карточки, ставитъ на паузу и запускаетъ файлы. Работаетъ по мѣстной сѣти, безъ облака.",
+      al_t: "Алиса на Gemini",
+      al_p: "Перепрошилъ Станцію Лайтъ и подключилъ её къ Gemini черезъ свой проксі.",
+      d3_p: "Карточка для Home Assistant съ лампою въ трёхъ измѣреніяхъ. Нажимаешь на лампу на экранѣ, и зажигается настоящая.",
+      gl_t: "Голосъ ГЛаДОС",
+      gl_p: "Сдѣлалъ голосъ ГЛаДОС на Piper TTS. Работаетъ на мѣстѣ, безъ облака.",
+      about_p: "Я не придумалъ, что тутъ писать.",
+      wi_t: "Ведьмакъ 3",
+      games_p: "Однѣ изъ моихъ любимыхъ забавъ.",
+      copy: "списать", copied: "списано", selected: "выдѣлено",
+    },
+  };
+  let lang = "ru";
+  try { const saved = localStorage.getItem("lang"); if (T[saved]) lang = saved; } catch (e) {}
+  function setLang(l) {
+    lang = l;
+    const d = T[l];
+    document.querySelectorAll("[data-t]").forEach(el => { const s = d[el.dataset.t]; if (s) el.textContent = s; });
+    document.documentElement.lang = l === "en" ? "en" : "ru";
+    document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
+    try { localStorage.setItem("lang", l); } catch (e) {}
+  }
+  document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+  setLang(lang);
+
+  document.querySelectorAll(".copy").forEach(btn => {
+    btn.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(btn.dataset.copy); btn.textContent = T[lang].copied; }
+      catch (e) {
+        const a = btn.previousElementSibling, r = document.createRange(); r.selectNodeContents(a);
+        const s = getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent = T[lang].selected;
+      }
+      setTimeout(() => { btn.textContent = T[lang].copy; }, 1500);
+    });
+  });
+}
+</script>
 </body>
 </html>
