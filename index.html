@@ -105,6 +105,31 @@ h2 { font: 700 clamp(2rem, 5vw, 3rem)/1.05 var(--head); margin: 0 0 1.5rem; }
 .cardlink:focus-visible { outline: none; }
 .card:has(.cardlink:focus-visible) { outline: 2px solid var(--acc); outline-offset: 2px; }
 .card:has(.cardlink) { cursor: pointer; }
+button.cardlink { font: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+
+/* --- предупреждение о спойлерах и ASCII-плеер --- */
+dialog.spoil { position: fixed; width: min(560px, 92vw); padding: 3.2rem 2rem 2.4rem; border: 1px solid var(--acc); border-radius: 4px;
+  background: var(--bg); color: var(--fg); box-shadow: 0 0 60px var(--glow); overflow: hidden; }
+dialog.spoil.playing { width: min(980px, 96vw); padding: 2.4rem 2.2rem 1.6rem; }
+dialog.spoil::backdrop { background: rgba(0, 0, 0, .78); }
+dialog.spoil[open] { animation: scanin .35s steps(7) both; }
+.spoil .mq { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.spoil .mq text { font: 700 13px var(--mono); fill: var(--acc); letter-spacing: .08em; text-transform: uppercase; }
+.spoil .mq path { fill: none; }
+.sp-q { font: 700 clamp(1.5rem, 5vw, 2.2rem)/1.15 var(--head); margin: 0 0 1.6rem; text-align: center; text-transform: uppercase; }
+.sp-btns { display: flex; gap: .8rem; justify-content: center; }
+.sp-btns button, .sp-bar button { font: 600 1rem var(--mono); color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 4px; min-height: 44px; min-width: 7rem; cursor: pointer; }
+.sp-btns .sp-yes { border-color: var(--acc); color: var(--acc); }
+.sp-btns button:hover, .sp-bar button:hover { border-color: var(--acc); }
+.sp-btns button:focus-visible, .sp-bar button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.sp-screen { display: block; width: 100%; aspect-ratio: 16 / 9; background: #07060c; cursor: pointer; }
+.sp-missing { margin: 2rem 0; text-align: center; color: var(--muted); font-family: var(--mono); }
+.sp-bar { display: flex; align-items: center; gap: .8rem; margin-top: .8rem; }
+.sp-bar button { min-width: 44px; }
+.sp-track { flex: 1; height: 6px; background: var(--line); cursor: pointer; }
+.sp-note { margin: .6rem 0 0; font: 400 .8rem/1.4 var(--mono); color: var(--muted); text-align: center; }
+.sp-track i { display: block; height: 100%; width: 0; background: var(--acc); }
+
 .card .gh { font: 500 .85rem var(--mono); color: var(--acc); }
 .card p { margin: 0; color: var(--muted); }
 
@@ -247,7 +272,7 @@ footer .wrap { padding-block: 1.1rem; color: var(--muted); font-size: .9rem; }
       <div class="grid2" style="margin-top:0">
         <article class="card">
           <div class="vp"><canvas class="ps1" data-model="cp" aria-label="Коробка Cyberpunk 2077 в стиле PS1"></canvas></div>
-          <h3>Cyberpunk 2077</h3>
+          <h3><button type="button" class="cardlink" id="cp-open">Cyberpunk 2077</button></h3>
         </article>
         <article class="card">
           <div class="vp"><canvas class="ps1" data-model="wi" aria-label="Коробка Ведьмак 3 в стиле PS1"></canvas></div>
@@ -274,6 +299,7 @@ footer .wrap { padding-block: 1.1rem; color: var(--muted); font-size: .9rem; }
 
 <script src="eye.js"></script>
 <script src="moon.js"></script>
+<script src="asciivideo.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="ps1.js"></script>
 <script>
@@ -374,7 +400,7 @@ footer .wrap { padding-block: 1.1rem; color: var(--muted); font-size: .9rem; }
     if (!reduce && booted) {
       sec.classList.remove("enter"); void sec.offsetWidth; sec.classList.add("enter");
       if (eye) eye.glitch(0.2);
-      sec.querySelectorAll("h2, h3").forEach((el, i) => setTimeout(() => scramble(el.querySelector("a") || el, 500), i * 60));
+      sec.querySelectorAll("h2, h3").forEach((el, i) => setTimeout(() => scramble(el.querySelector("a, button") || el, 500), i * 60));
     }
   }
   addEventListener("hashchange", show);
@@ -396,6 +422,7 @@ footer .wrap { padding-block: 1.1rem; color: var(--muted); font-size: .9rem; }
       wi_t: "Ведьмак 3",
       games_p: "Одни из моих любимых игр.",
       copy: "копировать", copied: "скопировано", selected: "выделено",
+      spoil_q: "ТОЧНО ЛИ ВЫ ХОТИТЕ?", spoil_run: "спойлеры к Cyberpunk", spoil_yes: "да, смотреть", spoil_no: "нет", spoil_missing: "видео не нашлось: положи файл в video/cyberpunk.mp4", spoil_note: "Видео не моё. Все права на него принадлежат правообладателям Cyberpunk, тут оно только в виде ASCII.",
     },
     en: {
       nav_projects: "projects", nav_about: "about", nav_games: "games", nav_contacts: "contacts",
@@ -411,6 +438,7 @@ footer .wrap { padding-block: 1.1rem; color: var(--muted); font-size: .9rem; }
       wi_t: "The Witcher 3",
       games_p: "Some of my favorite games.",
       copy: "copy", copied: "copied", selected: "selected",
+      spoil_q: "ARE YOU SURE?", spoil_run: "Cyberpunk spoilers", spoil_yes: "yes, play", spoil_no: "no", spoil_missing: "no video: put the file at video/cyberpunk.mp4", spoil_note: "Not my video. All rights belong to the Cyberpunk rights holders; shown here only as ASCII.",
     },
     old: {
       nav_projects: "затѣи", nav_about: "обо мнѣ", nav_games: "забавы", nav_contacts: "какъ сыскать",
@@ -426,10 +454,12 @@ footer .wrap { padding-block: 1.1rem; color: var(--muted); font-size: .9rem; }
       wi_t: "Ведьмакъ 3",
       games_p: "Однѣ изъ моихъ любимыхъ забавъ.",
       copy: "списать", copied: "списано", selected: "выдѣлено",
+      spoil_q: "ТОЧНО ЛИ ВЫ ЖЕЛАЕТЕ?", spoil_run: "разглашеніе сюжета Cyberpunk", spoil_yes: "да, извольте", spoil_no: "нѣтъ", spoil_missing: "синема не сыскана: положите файлъ въ video/cyberpunk.mp4", spoil_note: "Синема не моя. Всѣ права принадлежатъ владѣльцамъ Cyberpunk, здѣсь она лишь въ видѣ знаковъ.",
     },
   };
   let lang = "ru";
   try { const saved = localStorage.getItem("lang"); if (T[saved]) lang = saved; } catch (e) {}
+  window.siteText = k => (T[lang] && T[lang][k]) || T.ru[k] || k;
   function setLang(l) {
     lang = l;
     const d = T[l];
@@ -445,6 +475,12 @@ footer .wrap { padding-block: 1.1rem; color: var(--muted); font-size: .9rem; }
   }
   document.querySelectorAll(".lang button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
   setLang(lang);
+
+  // клик по коробке Cyberpunk: сначала предупреждение, потом ASCII-видео
+  if (window.SpoilerVideo) {
+    const sv = SpoilerVideo({ src: "video/cyberpunk.mp4" });
+    document.getElementById("cp-open").addEventListener("click", () => sv.open());
+  }
 
   // смена цветов: нежная ↔ красная
   document.getElementById("theme").addEventListener("click", () => {
