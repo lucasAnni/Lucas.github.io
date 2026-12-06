@@ -160,6 +160,8 @@ h2 { font: var(--hs) var(--hw) clamp(3.4rem, 9vw, 6.8rem)/.85 var(--head); text-
 .vp canvas { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; image-rendering: pixelated; }
 .nogl { display: grid; place-items: center; aspect-ratio: 4 / 3; color: var(--navy); padding: 1rem; text-align: center; }
 .cardlink { color: inherit; text-decoration: none; }
+.gh.links { display: flex; gap: 1rem; position: relative; z-index: 2; }
+.gh.links a { color: inherit; }
 .cardlink::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .cardlink:focus-visible { outline: none; }
 .card:has(.cardlink:focus-visible) { outline: 3px solid var(--pink); outline-offset: -6px; }
@@ -294,6 +296,12 @@ dialog.spoil::backdrop { background: rgba(6, 19, 92, .8); }
           <h3><a class="cardlink" href="https://github.com/lucasAnni/ha-ad5x-telegram-bot" target="_blank" rel="noopener" data-t="tg_t">Бот для принтера</a></h3>
           <p data-t="tg_p">Бот в Telegram для моего AD5X. Показывает, что с печатью, присылает фото, ставит на паузу и запускает файлы. Работает по локалке, без облака.</p>
           <span class="gh">github ↗</span>
+        </article>
+        <article class="card">
+          <div class="vp"><canvas class="ps1" data-model="ch" aria-label="Церквушка со свечками"></canvas></div>
+          <h3><a class="cardlink" href="https://candles3ds.github.io/" target="_blank" rel="noopener">Candles 3DS</a></h3>
+          <p data-t="c3_p">Хоумбрю для Nintendo 3DS: стилусом ставишь виртуальную церковную свечку, и если консоль в сети, она появляется на сайте вместе с именем, за кого поставлена. Есть счётчик всех свечек и фонд на ремонт купола (деньги ненастоящие).</p>
+          <span class="gh links"><a href="https://candles3ds.github.io/" target="_blank" rel="noopener" data-t="c3_site">сайт ↗</a><a href="https://github.com/candles3ds/candles3ds.github.io" target="_blank" rel="noopener">github ↗</a></span>
         </article>
       </div>
       <div class="grid2">
@@ -442,6 +450,7 @@ dialog.spoil::backdrop { background: rgba(6, 19, 92, .8); }
       gw_t: "Game & Watch → дашборд",
       gw_p: "Прошил Game & Watch (Zelda) и подключил через NodeMCU v3. Теперь вместо игр на нём показания умного дома.",
       tg_t: "Бот для принтера",
+      c3_p: "Хоумбрю для Nintendo 3DS: стилусом ставишь виртуальную церковную свечку, и если консоль в сети, она появляется на сайте вместе с именем, за кого поставлена. Есть счётчик всех свечек и фонд на ремонт купола (деньги ненастоящие).", c3_site: "сайт ↗",
       tg_p: "Бот в Telegram для моего AD5X. Показывает, что с печатью, присылает фото, ставит на паузу и запускает файлы. Работает по локалке, без облака.",
       d3_p: "Карточка для Home Assistant с лампой в 3D. Нажимаешь на лампу на экране, и включается настоящая.",
       gl_t: "Голос ГЛаДОС",
@@ -460,6 +469,7 @@ dialog.spoil::backdrop { background: rgba(6, 19, 92, .8); }
       gw_t: "Game & Watch → dashboard",
       gw_p: "Flashed a Game & Watch (Zelda) and hooked it up through a NodeMCU v3. Now it shows smart home stats instead of games.",
       tg_t: "Printer bot",
+      c3_p: "Homebrew for the Nintendo 3DS: you place a virtual church candle with the stylus, and if the console is online it shows up on the website with the name it was lit for. There's a counter of every candle ever lit and a dome repair fund (fake money).", c3_site: "site ↗",
       tg_p: "A Telegram bot for my AD5X. Shows how the print is going, sends photos, pauses and starts files. Runs over the local network, no cloud.",
       d3_p: "A Home Assistant card with a 3D lamp. Tap the lamp on screen and the real one turns on.",
       gl_t: "GLaDOS voice",
@@ -478,6 +488,7 @@ dialog.spoil::backdrop { background: rgba(6, 19, 92, .8); }
       gw_t: "Game & Watch → приборная доска",
       gw_p: "Перепрошилъ Game & Watch (Zelda) и подключилъ черезъ NodeMCU v3. Нынѣ вмѣсто игръ на нёмъ показанія умнаго дома.",
       tg_t: "Ботъ для печатнаго станка",
+      c3_p: "Самодѣльная программа для Nintendo 3DS: стилусомъ ставишь виртуальную церковную свѣчку, и коли приставка въ сѣти, она является на сайтѣ вмѣстѣ съ именемъ, за кого поставлена. Есть счётъ всѣхъ свѣчекъ и сборъ на починку купола (деньги ненастоящія).", c3_site: "сайтъ ↗",
       tg_p: "Ботъ въ Telegram для моего AD5X. Сказываетъ, какъ идётъ печать, шлётъ фотографическія карточки, ставитъ на паузу и запускаетъ файлы. Работаетъ по мѣстной сѣти, безъ облака.",
       d3_p: "Карточка для Home Assistant съ лампою въ трёхъ измѣреніяхъ. Нажимаешь на лампу на экранѣ, и зажигается настоящая.",
       gl_t: "Голосъ ГЛаДОС",

@@ -167,6 +167,48 @@
     };
   }
 
+  // ---------- церквушка со свечками (Candles 3DS) ----------
+  function ch(root, cam) {
+    cam.position.set(0, 2.6, 7.6); cam.lookAt(0, 1.8, 0);
+    const g = new THREE.Group(); g.position.y = .35; root.add(g);
+    const wall = ps1(0xf1ede2), trim = ps1(0xc9c1ad), roof = ps1(0x2f6b4f), gold = ps1(0xe0b53a, { emissive: 0x6b4a00, emissiveIntensity: .35 }), dark = ps1(0x3a2a22);
+    // основной объём и притвор
+    const body = box(2.2, 1.6, 1.8, wall); body.position.y = .8; g.add(body);
+    const porch = box(1.1, 1.1, .7, wall); porch.position.set(0, .55, 1.2); g.add(porch);
+    const cornice = box(2.3, .1, 1.9, trim); cornice.position.y = 1.62; g.add(cornice);
+    // двускатная крыша
+    const rs = new THREE.Shape(); rs.moveTo(-1.25, 0); rs.lineTo(1.25, 0); rs.lineTo(0, .7); rs.closePath();
+    const rgeo = new THREE.ExtrudeGeometry(rs, { depth: 2, bevelEnabled: false }); rgeo.translate(0, 1.67, -1);
+    g.add(new THREE.Mesh(rgeo, roof));
+    const ps = new THREE.Shape(); ps.moveTo(-.65, 0); ps.lineTo(.65, 0); ps.lineTo(0, .45); ps.closePath();
+    const pgeo = new THREE.ExtrudeGeometry(ps, { depth: .8, bevelEnabled: false }); pgeo.translate(0, 1.1, .85);
+    g.add(new THREE.Mesh(pgeo, roof));
+    // дверь и окна
+    const door = box(.4, .65, .05, dark); door.position.set(0, .33, 1.56); g.add(door);
+    [-.65, .65].forEach(x => { const w = box(.22, .42, .05, ps1(0x241a3d, { emissive: 0xffb347, emissiveIntensity: .5 })); w.position.set(x, 1.0, .92); g.add(w); });
+    // барабан и луковка
+    const drum = cyl(.42, .42, .7, 8, wall); drum.position.y = 2.55; g.add(drum);
+    const drumTop = cyl(.48, .48, .08, 8, trim); drumTop.position.y = 2.92; g.add(drumTop);
+    const pts = [[0, 0], [.46, .05], [.58, .3], [.52, .58], [.3, .85], [.1, 1.05], [0, 1.15]].map(([x, y]) => new THREE.Vector2(x, y));
+    const dome = new THREE.Mesh(new THREE.LatheGeometry(pts, 8), gold); dome.position.y = 2.96; g.add(dome);
+    // крест
+    const cross = new THREE.Group(); cross.position.y = 4.1; g.add(cross);
+    const cv = box(.06, .6, .06, gold); cross.add(cv);
+    const ch1 = box(.36, .06, .06, gold); ch1.position.y = .1; cross.add(ch1);
+    const ch2 = box(.2, .05, .05, gold); ch2.position.y = -.16; ch2.rotation.z = -.35; cross.add(ch2);
+    // свечки перед входом: фитили мерцают
+    const wax = ps1(0xf2d27a), flames = [];
+    [[-.75, .45], [-.45, .75], [.5, .6], [.8, .35]].forEach(([x, h], i) => {
+      const c = cyl(.06, .06, h, 6, wax); c.position.set(x, h / 2, 1.75 + (i % 2) * .2); g.add(c);
+      const f = new THREE.Mesh(new THREE.OctahedronGeometry(.08, 0), new THREE.MeshBasicMaterial({ color: 0xffc23d }));
+      f.position.set(x, h + .1, c.position.z); f.scale.y = 1.6; g.add(f); flames.push(f);
+    });
+    return t => {
+      g.rotation.y = Math.sin(t * .5) * .5;
+      flames.forEach((f, i) => { const k = .8 + .3 * Math.sin(t * 11 + i * 2.3) + .15 * Math.sin(t * 23 + i); f.scale.set(k, 1.6 * k, k); });
+    };
+  }
+
   // ---------- коробки игр ----------
   function rnd(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
   function coverTexture(draw) {
@@ -277,7 +319,7 @@
     };
   }
 
-  const MODELS = { gw, tg, ha, cp: jewel(drawCP, "#f5e94a", "cyberpunk.webp"), wi: jewel(drawWI, "#d0574f", "witcher.jpg") };
+  const MODELS = { gw, tg, ha, ch, cp: jewel(drawCP, "#f5e94a", "cyberpunk.webp"), wi: jewel(drawWI, "#d0574f", "witcher.jpg") };
 
   const THEMES = {
     soft:    { bg: 0x100e1a, rim: 0xb9a8f0, floor: 0x1c1830, ring: 0x4a4170 },
