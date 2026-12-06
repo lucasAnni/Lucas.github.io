@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- значок сайта: глаз на синем скошенном фоне -->
+  <path d="M6 2h56l-4 60H2z" fill="#1d4dff"/>
+  <path d="M8 33c7-11 15-17 24-17s17 6 24 17c-7 11-15 17-24 17S15 44 8 33z" fill="#fff"/>
+  <circle cx="32" cy="33" r="12" fill="#0a1f8f"/>
+  <circle cx="32" cy="33" r="5.5" fill="#06135c"/>
+  <circle cx="36.5" cy="28.5" r="3.2" fill="#ff8fab"/>
+</svg>
