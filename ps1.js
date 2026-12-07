@@ -209,6 +209,58 @@
     };
   }
 
+  // ---------- блестящая открытка «Доброе утро!» (Блестяшки 3DS) ----------
+  function bl(root, cam) {
+    cam.position.set(0, 2.1, 7.2); cam.lookAt(0, 1.9, 0);
+    const g = new THREE.Group(); g.position.y = 1.95; root.add(g);
+    // лицо открытки рисуется в канвас: розовое небо, роза, золотая надпись; блёстки мигают
+    const cv = document.createElement("canvas"); cv.width = 128; cv.height = 96;
+    const tex = new THREE.CanvasTexture(cv); tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.NearestFilter; tex.generateMipmaps = false;
+    const R = rnd(7), glit = Array.from({ length: 40 }, () => [R() * 128, R() * 96, R() * 6.28]);
+    function paint(t) {
+      const x = cv.getContext("2d");
+      const sky = x.createLinearGradient(0, 0, 0, 96); sky.addColorStop(0, "#ffd1e3"); sky.addColorStop(1, "#ff7fb0"); x.fillStyle = sky; x.fillRect(0, 0, 128, 96);
+      // роза: несколько лепестков-кругов и листья
+      x.fillStyle = "#3f9c4a"; x.beginPath(); x.ellipse(46, 70, 14, 5, -.5, 0, 6.3); x.fill(); x.beginPath(); x.ellipse(82, 72, 14, 5, .5, 0, 6.3); x.fill();
+      [["#c2185b", 64, 56, 20], ["#e91e63", 56, 52, 13], ["#e91e63", 72, 52, 13], ["#f06292", 64, 46, 11], ["#ad1457", 64, 54, 6]].forEach(([c, cx, cy, r]) => { x.fillStyle = c; x.beginPath(); x.arc(cx, cy, r, 0, 6.3); x.fill(); });
+      // золотая надпись
+      x.font = 'italic 900 17px "Fira Sans Extra Condensed", serif'; x.textAlign = "center";
+      x.fillStyle = "#7a4a00"; x.fillText("Доброе утро!", 65, 23);
+      x.fillStyle = "#ffd54a"; x.fillText("Доброе утро!", 64, 22);
+      // блёстки
+      glit.forEach(([gx, gy, ph]) => { const k = Math.sin(t * 5 + ph); if (k > .3) { x.fillStyle = k > .8 ? "#ffffff" : "#ffe9a8"; x.fillRect(gx | 0, gy | 0, k > .8 ? 2 : 1, k > .8 ? 2 : 1); } });
+      tex.needsUpdate = true;
+    }
+    paint(0);
+    const gold = ps1(0xe8b93a, { emissive: 0x6b4a00, emissiveIntensity: .4 });
+    g.add(box(3.4, 2.6, .12, gold));   // золотая рамка
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 2.3), new THREE.MeshBasicMaterial({ map: tex, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+    face.position.z = .075; g.add(face);
+    const back = face.clone(); back.position.z = -.075; back.rotation.y = Math.PI; g.add(back);   // открытка с двух сторон, чтобы при повороте не было пустой изнанки
+    // конверт улетает по кругу
+    const env = new THREE.Group(); root.add(env);
+    env.add(box(.9, .6, .05, ps1(0xfaf6ee)));
+    const fs = new THREE.Shape(); fs.moveTo(-.45, .3); fs.lineTo(.45, .3); fs.lineTo(0, -.05); fs.closePath();
+    const flap = new THREE.Mesh(new THREE.ExtrudeGeometry(fs, { depth: .02, bevelEnabled: false }), ps1(0xe9e0cf)); flap.position.z = .03; env.add(flap);
+    const seal = cyl(.08, .08, .03, 6, ps1(0xc62828)); seal.rotation.x = Math.PI / 2; seal.position.set(0, .03, .06); env.add(seal);
+    // блёстки вокруг открытки
+    const sparks = Array.from({ length: 10 }, (_, i) => { const s = new THREE.Mesh(new THREE.OctahedronGeometry(.07, 0), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffffff : 0xffd54a })); root.add(s); return s; });
+    let lastPaint = -1;
+    return t => {
+      const f = Math.floor(t * 8); if (f !== lastPaint) { lastPaint = f; paint(t); }
+      g.position.y = 1.95 + Math.sin(t * 1.3) * .08;
+      g.rotation.y = Math.sin(t * .6) * .35; g.rotation.z = Math.sin(t * .9) * .03;
+      const a = t * .9;
+      env.position.set(Math.cos(a) * 2.4, 2.9 + Math.sin(a * 2) * .3, Math.sin(a) * 1.2 + .4);
+      env.rotation.set(0, -a + Math.PI / 2, Math.sin(a * 3) * .2);
+      sparks.forEach((s, i) => {
+        const b = t * .5 + i * .63;
+        s.position.set(Math.cos(b) * (1.9 + (i % 3) * .2), 1.95 + Math.sin(b * 1.7 + i) * 1.3, Math.sin(b) * .8 + .5);
+        const k = .5 + .5 * Math.sin(t * 6 + i * 1.7); s.scale.setScalar(.4 + k); s.rotation.y = t * 3;
+      });
+    };
+  }
+
   // ---------- коробки игр ----------
   function rnd(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
   function coverTexture(draw) {
@@ -319,7 +371,7 @@
     };
   }
 
-  const MODELS = { gw, tg, ha, ch, cp: jewel(drawCP, "#f5e94a", "cyberpunk.webp"), wi: jewel(drawWI, "#d0574f", "witcher.jpg") };
+  const MODELS = { gw, tg, ha, ch, bl, cp: jewel(drawCP, "#f5e94a", "cyberpunk.webp"), wi: jewel(drawWI, "#d0574f", "witcher.jpg") };
 
   const THEMES = {
     soft:    { bg: 0x100e1a, rim: 0xb9a8f0, floor: 0x1c1830, ring: 0x4a4170 },
